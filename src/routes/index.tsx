@@ -46,20 +46,23 @@ export const Route = createFileRoute("/")({
   beforeLoad: async () => {
     const token = tokenService.getToken();
     if (token) {
-      // ✅ نتحقق من صحة التوكن قبل التوجيه
       try {
-        const user = await authService.checkAuth();
+        // ✅ ضيف timeout عشان لو الخدمة بطيئة
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Timeout")), 5000),
+        );
+
+        const user = await Promise.race([authService.checkAuth(), timeoutPromise]);
+
         if (user) {
-          throw redirect({
-            to: "/dashboard",
-          });
+          throw redirect({ to: "/dashboard" });
         } else {
-          // التوكن مش صحيح، نمسحه
           tokenService.removeToken();
         }
       } catch (error) {
-        // في حالة خطأ، نمسح التوكن ونخليه في login
+        console.warn("⚠️ Auth check failed:", error);
         tokenService.removeToken();
+        // ❌ ماتعملش throw هنا عشان متوقفش الـ render
       }
     }
   },
