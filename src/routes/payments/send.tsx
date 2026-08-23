@@ -129,12 +129,20 @@ function SendPayment() {
       const response = await walletService.getAllMembers(1, search);
       
       console.log("📦 Full response from API:", response);
-      console.log("📦 response.data:", response.data);
       
-      // ✅ فلترة البيانات: نشيل الـ balances و real_balances عشان الخصوصية
+      // ✅ فلترة البيانات: نحول real_balances لـ array من العملات بس (من غير أرقام)
       const filteredData = (response.data || []).map((member: any) => {
-        const { balances, real_balances, ...safeMember } = member;
-        return safeMember;
+        // استخراج العملات من real_balances (من غير الأرقام)
+        const currencies = (member.real_balances || []).map((b: any) => b.currency);
+        
+        // إزالة الحساسيات
+        const { balances, real_balances, bankAccounts, subAccounts, lastTransactions, ...safeMember } = member;
+        
+        // إضافة العملات (من غير أرقام)
+        return {
+          ...safeMember,
+          currencies: currencies // ✅ العملات بس من غير أرصدة
+        };
       });
       
       console.log("✅ Filtered partners:", filteredData);
@@ -152,10 +160,19 @@ function SendPayment() {
       const data = await walletService.getFavorites();
       console.log("⭐ Favorites data:", data);
       
-      // ✅ فلترة البيانات: نشيل الـ balances و real_balances عشان الخصوصية
+      // ✅ فلترة البيانات: نحول real_balances لـ array من العملات بس (من غير أرقام)
       const filteredData = (data || []).map((member: any) => {
-        const { balances, real_balances, ...safeMember } = member;
-        return safeMember;
+        // استخراج العملات من real_balances (من غير الأرقام)
+        const currencies = (member.real_balances || []).map((b: any) => b.currency);
+        
+        // إزالة الحساسيات
+        const { balances, real_balances, bankAccounts, subAccounts, lastTransactions, ...safeMember } = member;
+        
+        // إضافة العملات (من غير أرقام)
+        return {
+          ...safeMember,
+          currencies: currencies // ✅ العملات بس من غير أرصدة
+        };
       });
       
       console.log("✅ Filtered favorites:", filteredData);
@@ -310,6 +327,12 @@ function SendPayment() {
                         Selected from Payments page
                       </span>
                     ) : null}
+                    {/* ✅ عرض العملات اللي عند الشريك (من غير أرقام) */}
+                    {selectedPartner.currencies && selectedPartner.currencies.length > 0 && (
+                      <span className="block text-xs text-muted-foreground mt-0.5">
+                        Currencies: {selectedPartner.currencies.join(", ")}
+                      </span>
+                    )}
                   </span>
                   <button
                     onClick={clearSelectedPartner}
@@ -371,6 +394,12 @@ function SendPayment() {
                           <span className="flex-1 text-left">
                             <span className="block font-medium">{p.displayName || p.name}</span>
                             <span className="block text-xs text-muted-foreground">{p.email}</span>
+                            {/* ✅ عرض العملات اللي عند الشريك (من غير أرقام) */}
+                            {p.currencies && p.currencies.length > 0 && (
+                              <span className="block text-xs text-muted-foreground">
+                                Currencies: {p.currencies.join(", ")}
+                              </span>
+                            )}
                           </span>
                           {favorites.some((f) => f.id === p.id) && (
                             <Star className="h-3 w-3 text-warning fill-warning" />

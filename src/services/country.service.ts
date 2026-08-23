@@ -22,15 +22,31 @@ export interface CountriesResponse {
 }
 
 class CountryService {
+  private static instance: CountryService;
+  private countriesCache: Country[] | null = null;
+
+  static getInstance(): CountryService {
+    if (!CountryService.instance) {
+      CountryService.instance = new CountryService();
+    }
+    return CountryService.instance;
+  }
+
   /**
    * 📥 جلب كل الدول
    */
   async getAllCountries(): Promise<Country[]> {
+    // استخدام cache
+    if (this.countriesCache) {
+      return this.countriesCache;
+    }
+
     try {
       console.log("📥 Fetching countries...");
       const response = await api.get<CountriesResponse>("/fetch-countries");
       console.log("✅ Countries loaded:", response.data.data.length);
-      return response.data.data || [];
+      this.countriesCache = response.data.data || [];
+      return this.countriesCache;
     } catch (error) {
       console.error("❌ Error fetching countries:", error);
       return [];
@@ -43,15 +59,27 @@ class CountryService {
   async searchCountries(searchTerm: string): Promise<Country[]> {
     try {
       const allCountries = await this.getAllCountries();
+      if (!searchTerm.trim()) return allCountries;
+      
+      const query = searchTerm.toLowerCase();
       return allCountries.filter(
         (country) =>
-          country.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          country.code.toLowerCase().includes(searchTerm.toLowerCase()),
+          country.name.toLowerCase().includes(query) ||
+          country.code.toLowerCase().includes(query) ||
+          country.key.includes(query)
       );
     } catch (error) {
       console.error("❌ Error searching countries:", error);
       return [];
     }
+  }
+
+  /**
+   * 🇺🇳 جلب دولة بالـ Code
+   */
+  async getCountryByCode(code: string): Promise<Country | undefined> {
+    const all = await this.getAllCountries();
+    return all.find((c) => c.code === code || c.key === code);
   }
 
   /**
@@ -66,6 +94,13 @@ class CountryService {
       return null;
     }
   }
+
+  /**
+   * 🔄 مسح الـ Cache
+   */
+  clearCache(): void {
+    this.countriesCache = null;
+  }
 }
 
-export const countryService = new CountryService();
+export const countryService = CountryService.getInstance();

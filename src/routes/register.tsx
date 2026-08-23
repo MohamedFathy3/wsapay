@@ -18,10 +18,12 @@ import {
 import heroBg from "@/assets/login-hero.jpg";
 import { Logo } from "@/components/wsa/Logo";
 import { WorldMapLines } from "@/components/wsa/WorldMapLines";
+import { PhoneInput } from "@/components/wsa/PhoneInput";
 import api from "@/lib/api";
 import { toast } from "sonner";
 import { tokenService } from "@/services/token.service";
 import { countryService, Country } from "@/services/country.service";
+import { useCountryDetection } from "@/hooks/useCountryDetection";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -30,7 +32,6 @@ export const Route = createFileRoute("/register")({
       { name: "description", content: "Apply for a new WSA Pay account." },
     ],
   }),
-  // ✅ لو المستخدم مسجل دخول، نحوله للداشبورد
   beforeLoad: async () => {
     const token = tokenService.getToken();
     if (token) {
@@ -42,18 +43,18 @@ export const Route = createFileRoute("/register")({
   component: RegisterPage,
 });
 
+// ✅ حذف Fax و Currency من FORM_FIELDS
 const FORM_FIELDS = [
   { key: "name", label: "Company Name", type: "text", required: true },
   { key: "display_name", label: "Display Name", type: "text", required: false },
   { key: "email_company", label: "Company Email", type: "email", required: true },
-  { key: "phone", label: "Phone Number", type: "text", required: false },
+  // ✅ Phone Number هنضيفها بشكل منفصل مع كود الدولة
   { key: "address_one", label: "Address Line 1", type: "text", required: false },
   { key: "address_two", label: "Address Line 2", type: "text", required: false },
   { key: "city", label: "City", type: "text", required: false },
   { key: "state", label: "State / Province", type: "text", required: false },
   { key: "postal_code", label: "Postal Code", type: "text", required: false },
-  { key: "fax", label: "Fax Number", type: "text", required: false },
-  { key: "currency", label: "Currency", type: "text", required: false },
+  // ❌ Fax شيلناه
 ];
 
 const ADMIN_FIELDS = [
@@ -67,6 +68,8 @@ const ADMIN_FIELDS = [
 
 function RegisterPage() {
   const navigate = useNavigate();
+  const { location: detectedLocation, isLoading: isDetectingLocation } = useCountryDetection();
+  
   const [formData, setFormData] = useState<any>({});
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -75,20 +78,67 @@ function RegisterPage() {
   const [countries, setCountries] = useState<Country[]>([]);
   const [selectedLogo, setSelectedLogo] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
+  const [isSearchingCountry, setIsSearchingCountry] = useState(false);
+  const [countrySearchQuery, setCountrySearchQuery] = useState("");
+  const [filteredCountries, setFilteredCountries] = useState<Country[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const countryDropdownRef = useRef<HTMLDivElement>(null);
 
-  // ✅ جلب الدول للـ Select
+  // ✅ جلب الدول
   useEffect(() => {
     const fetchCountries = async () => {
       try {
         const data = await countryService.getAllCountries();
         setCountries(data);
+        setFilteredCountries(data);
       } catch (error) {
         console.error("Error loading countries:", error);
         toast.error("Failed to load countries.");
       }
     };
     fetchCountries();
+  }, []);
+
+  // ✅ اختيار الدولة تلقائياً من الـ IP
+//  useEffect(() => {
+//   if (detectedLocation && countries.length > 0) {
+//     const matched = countries.find(
+//       (c) => c.code === detectedLocation.countryCode
+//     );
+//     if (matched) {
+//       setSelectedCountry(matched);
+//       setFormData((prev: any) => ({ ...prev, country_id: matched.id }));
+//     }
+//   }
+// }, [detectedLocation, countries]);
+
+  // ✅ البحث عن الدول
+  useEffect(() => {
+    if (!countrySearchQuery.trim()) {
+      setFilteredCountries(countries);
+      return;
+    }
+    const query = countrySearchQuery.toLowerCase();
+    setFilteredCountries(
+      countries.filter(
+        (c) =>
+          c.name.toLowerCase().includes(query) ||
+          c.code.toLowerCase().includes(query)
+      )
+    );
+  }, [countrySearchQuery, countries]);
+
+  // ✅ إغلاق دروبداون الدول
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (countryDropdownRef.current && !countryDropdownRef.current.contains(e.target as Node)) {
+        setIsSearchingCountry(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -116,10 +166,17 @@ function RegisterPage() {
     }
   };
 
+  const handleCountrySelect = (country: Country) => {
+    setSelectedCountry(country);
+    setFormData((prev: any) => ({ ...prev, country_id: country.id }));
+    setIsSearchingCountry(false);
+    setCountrySearchQuery("");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // ✅ Validation أساسية
+    // ✅ Validation
     if (!formData.name || !formData.email_company || !formData.email) {
       toast.error("Please fill in all required fields.");
       return;
@@ -132,28 +189,35 @@ function RegisterPage() {
       toast.error("Passwords do not match.");
       return;
     }
+    if (!selectedCountry) {
+      toast.error("Please select a country.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      // ✅ تحويل البيانات إلى FormData (لحماية الـ SQL Injection ورفع الصور)
       const submitData = new FormData();
       Object.entries(formData).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== "") {
           submitData.append(key, String(value));
         }
       });
+      
+      // ✅ إضافة رقم الهاتف مع كود الدولة
+      if (phoneNumber && selectedCountry) {
+        submitData.append("phone", `${selectedCountry.key}${phoneNumber}`);
+      }
+      
       submitData.append("password", password);
       if (selectedLogo) {
         submitData.append("logo", selectedLogo);
       }
 
-      // ✅ إرسال الطلب للـ API
       const response = await api.post("/application-form", submitData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
       toast.success("Application submitted successfully! 🎉");
-      // تحويل المستخدم لصفحة الدخول بعد التسجيل
       setTimeout(() => navigate({ to: "/" }), 2000);
     } catch (error: any) {
       const message = error.response?.data?.message || "Registration failed.";
@@ -166,7 +230,7 @@ function RegisterPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <div className="grid flex-1 lg:grid-cols-2">
-        {/* ✅ القسم الأيسر - نفس تصميم Login */}
+        {/* ✅ الجانب الأيسر */}
         <section
           className="brand-panel relative overflow-hidden px-8 py-12 lg:px-14 lg:py-16"
           style={{
@@ -189,7 +253,7 @@ function RegisterPage() {
           </div>
         </section>
 
-        {/* ✅ القسم الأيمن - نموذج التسجيل */}
+        {/* ✅ الجانب الأيمن - الفورم */}
         <section className="flex flex-col bg-background px-6 py-8 lg:px-14 overflow-y-auto">
           <div className="mx-auto w-full max-w-2xl surface-card p-8">
             <div className="flex items-center justify-between mb-6">
@@ -226,39 +290,88 @@ function RegisterPage() {
                 </div>
               </div>
 
-              {/* ✅ Country & Currency */}
+              {/* ✅ Country & Phone */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* ✅ Country - مع Search و Flag */}
                 <div>
                   <label className="text-xs font-semibold text-muted-foreground block mb-1">
-                    Country
+                    Country <span className="text-destructive">*</span>
                   </label>
-                  <div className="relative">
-                    <Globe className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <select
-                      name="country_id"
-                      value={formData.country_id || ""}
-                      onChange={handleChange}
-                      className="w-full rounded-lg border border-border bg-background pl-9 pr-3 py-2 text-sm appearance-none focus:ring-2 focus:ring-primary/20"
+                  <div className="relative" ref={countryDropdownRef}>
+                    <button
+                      type="button"
+                      onClick={() => setIsSearchingCountry(!isSearchingCountry)}
+                      className="flex w-full items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-secondary/50 transition-colors"
                     >
-                      <option value="">Select a country</option>
-                      {countries.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
+                      {selectedCountry ? (
+                        <>
+                          <img
+                            src={selectedCountry.flag}
+                            alt={selectedCountry.code}
+                            className="h-5 w-7 object-cover rounded"
+                          />
+                          <span className="flex-1 text-left truncate">{selectedCountry.name}</span>
+                          <span className="text-xs text-muted-foreground">+{selectedCountry.key}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Globe className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-muted-foreground">
+                            {isDetectingLocation ? "Detecting..." : "Select country"}
+                          </span>
+                        </>
+                      )}
+                    </button>
+
+                    {/* ✅ Dropdown مع Search */}
+                    {isSearchingCountry && (
+                      <div className="absolute z-50 mt-1 w-full max-h-60 overflow-auto rounded-lg border border-border bg-popover shadow-lg">
+                        <div className="sticky top-0 bg-popover p-2 border-b border-border">
+                          <input
+                            value={countrySearchQuery}
+                            onChange={(e) => setCountrySearchQuery(e.target.value)}
+                            placeholder="Search country..."
+                            className="w-full rounded-lg bg-secondary/50 px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/20"
+                            autoFocus
+                          />
+                        </div>
+                        <div className="py-1">
+                          {filteredCountries.map((country) => (
+                            <button
+                              key={country.id}
+                              type="button"
+                              onClick={() => handleCountrySelect(country)}
+                              className={`flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-secondary transition-colors ${
+                                selectedCountry?.id === country.id ? "bg-primary/10" : ""
+                              }`}
+                            >
+                              <img
+                                src={country.flag}
+                                alt={country.code}
+                                className="h-5 w-7 object-cover rounded"
+                              />
+                              <span className="flex-1 text-left truncate">{country.name}</span>
+                              <span className="text-xs text-muted-foreground">+{country.key}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                {/* ✅ Phone Input مع Country Code */}
                 <div>
                   <label className="text-xs font-semibold text-muted-foreground block mb-1">
-                    Currency
+                    Phone Number
                   </label>
-                  <input
-                    type="text"
-                    name="currency"
-                    value={formData.currency || ""}
-                    onChange={handleChange}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                  <PhoneInput
+                    value={phoneNumber}
+                    onChange={setPhoneNumber}
+                    countries={countries}
+                    defaultCountry={selectedCountry || undefined}
+                    placeholder="Enter phone number"
+                    className="w-full"
                   />
                 </div>
               </div>
@@ -286,7 +399,7 @@ function RegisterPage() {
                 </div>
               </div>
 
-              {/* ✅ Password & Confirmation */}
+              {/* ✅ Password */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-semibold text-muted-foreground block mb-1">
@@ -377,7 +490,7 @@ function RegisterPage() {
                 </div>
               </div>
 
-              {/* ✅ Submit Button */}
+              {/* ✅ Submit */}
               <button
                 type="submit"
                 disabled={isSubmitting}

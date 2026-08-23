@@ -79,6 +79,7 @@ class WalletService {
         paginate: 1,
         page,
       });
+      console.log("📦 Fetched members data:", response);
       return response.data;
     } catch (error) {
       console.error("❌ Error fetching members:", error);
