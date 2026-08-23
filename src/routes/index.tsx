@@ -24,6 +24,7 @@ import { WorldMapLines } from "@/components/wsa/WorldMapLines";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { tokenService } from "@/services/token.service";
+import { authService } from "@/services/auth.service";
 
 export const Route = createFileRoute("/")({
   head: () => ({
