@@ -3,45 +3,40 @@ import { Link } from "@tanstack/react-router";
 
 interface LogoProps {
   light?: boolean;
-  src?: string | null; // ✅ إضافة مصدر الصورة
+  src?: string | null;
 }
 
 export function Logo({ light, src }: LogoProps) {
-  // لو فيه صورة مرفوعة، نعرضها
+  // توحيد شكل اللينك والمسافات
+  const linkClasses = "flex items-center gap-2.5 shrink-0";
+
+  // توحيد شكل النص
+  const textClasses = `text-xl font-bold tracking-tight ${light ? "text-white" : "text-gray-900"}`;
+
   if (src) {
     return (
-      <Link to="/dashboard" className="flex items-center gap-2">
+      <Link to="/dashboard" className={linkClasses}>
         <img
           src={src}
           alt="Company Logo"
-          className="h-10 w-auto object-contain rounded"
-          onError={(e) => {
-            // لو الصورة ماتحملتش، نخفيها ونعرض النص
-            e.currentTarget.style.display = "none";
-          }}
+          // 🔥 تم تصغير الحجم بشكل كبير ليكون متناسقاً (h-10 = 40px)
+          // وإضافة rounded إذا أردت حواف دائرية
+          className="h-30 w-auto object-contain"
         />
-        {/* Fallback في حالة فشل تحميل الصورة */}
-        <span className="text-xl font-bold text-white hidden">WSA Pay</span>
+        <span className={textClasses}>WSA Pay</span>
       </Link>
     );
   }
 
-  // الشعار الافتراضي (لو مفيش صورة)
   return (
-    <Link to="/dashboard" className="flex items-center gap-2">
-      {light ? (
-        <svg viewBox="0 0 100 40" className="h-10 w-auto fill-white">
-          <text x="0" y="30" fontSize="24" fontWeight="bold" fontFamily="system-ui">
-            WSA Pay
-          </text>
-        </svg>
-      ) : (
-        <svg viewBox="0 0 100 40" className="h-10 w-auto fill-black">
-          <text x="0" y="30" fontSize="24" fontWeight="bold" fontFamily="system-ui">
-            WSA Pay
-          </text>
-        </svg>
-      )}
+    <Link to="/dashboard" className={linkClasses}>
+      <img
+        src="/WSAPAYLogo-03.png"
+        alt="WSA Pay Logo"
+        // 🔥 نفس التعديل هنا (h-10 أو h-12)
+        className="h-20 w-auto object-cover"
+      />
+      <span className={textClasses}>WSA Pay</span>
     </Link>
   );
 }

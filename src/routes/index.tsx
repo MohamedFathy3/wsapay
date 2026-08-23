@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router"; // ✅ أضفنا Link هنا
+import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import {
   ArrowRight,
@@ -17,6 +17,9 @@ import {
   UserPlus,
   HelpCircle,
   Loader2,
+  Youtube,
+  Facebook,
+  Linkedin,
 } from "lucide-react";
 import heroBg from "@/assets/login-hero.jpg";
 import { Logo } from "@/components/wsa/Logo";
@@ -43,12 +46,10 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  // ✅ بنفحص التوكن بس من غير ما نستدعي useAuth
   beforeLoad: async () => {
     const token = tokenService.getToken();
     if (token) {
       try {
-        // ✅ ضيف timeout عشان لو الخدمة بطيئة
         const timeoutPromise = new Promise((_, reject) =>
           setTimeout(() => reject(new Error("Timeout")), 5000),
         );
@@ -63,7 +64,6 @@ export const Route = createFileRoute("/")({
       } catch (error) {
         console.warn("⚠️ Auth check failed:", error);
         tokenService.removeToken();
-        // ❌ ماتعملش throw هنا عشان متوقفش الـ render
       }
     }
   },
@@ -98,14 +98,12 @@ function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  // ✅ لو اتغيرت حالة المصادقة، حول للـ Dashboard
   useEffect(() => {
     if (isAuthenticated) {
       navigate({ to: "/dashboard" });
     }
   }, [isAuthenticated, navigate]);
 
-  // ✅ عرض الأخطاء من الـ Auth
   useEffect(() => {
     if (error) {
       setLocalError(error);
@@ -190,11 +188,9 @@ function LoginPage() {
 
         <section className="flex flex-col bg-background px-6 py-8 lg:px-14">
           <div className="flex items-center justify-end gap-4 text-sm">
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <Headphones className="h-4 w-4" /> Need Help?
-            </span>
             <span className="text-border">|</span>
-            <Link to="/public/support" className="font-semibold text-primary">
+            <Link to="/public/support" className="flex items-center gap-2 font-semibold text-primary">
+              <Headphones className="h-4 w-4" />
               WSA Pay Support
             </Link>
           </div>
@@ -272,9 +268,6 @@ function LoginPage() {
                   />
                   Remember me
                 </label>
-                {/* <Link to="/forgot" className="font-medium text-primary">
-                  Forgot password?
-                </Link> */}
               </div>
 
               <button
@@ -295,7 +288,6 @@ function LoginPage() {
               </button>
             </form>
 
-            {/* ✅ زر Create Account */}
             <div className="mt-6 border-t border-border/40 pt-6">
               <p className="text-center text-sm text-muted-foreground mb-3">
                 Don't have an account?
@@ -339,12 +331,6 @@ function LoginPage() {
             <p className="mt-5 text-center text-sm text-muted-foreground">
               Already submitted an application?
             </p>
-            {/* <Link
-              to="/public/status"
-              className="mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-primary"
-            >
-              Check Application Status <ArrowRight className="h-4 w-4" />
-            </Link> */}
 
             <div className="mt-6 flex items-center gap-3 rounded-xl bg-secondary p-4">
               <HelpCircle className="h-6 w-6 text-muted-foreground" />
@@ -360,26 +346,70 @@ function LoginPage() {
         </section>
       </div>
 
-      {/* ✅ Footer كامل مع Links */}
+      {/* ✅ Footer مع اللوجو جنب WSA Pay */}
       <footer className="brand-panel">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-8 gap-y-3 px-6 py-6 text-sm text-white/70">
-          <span>© WSA Pay 2026. All rights reserved.</span>
-          <span className="ml-auto flex flex-wrap items-center gap-x-8 gap-y-2">
-            <Link to="/public/privacy" className="hover:text-white transition-colors">
-              Privacy Policy
-            </Link>
-            <Link to="/public/terms" className="hover:text-white transition-colors">
-              Terms &amp; Conditions
-            </Link>
-            <Link to="/public/security" className="hover:text-white transition-colors">
-              Security
-            </Link>
-            <Link to="/public/compliance" className="hover:text-white transition-colors">
-              Compliance
-            </Link>
-            <span className="flex items-center gap-2">
-              <Globe className="h-4 w-4" /> English
-            </span>
+          <span className="flex items-center gap-2">
+            <img 
+              src="/public/WSAPAYLogo-03.png" 
+              alt="WSA Pay Logo" 
+              className="h-5 w-auto"
+            />
+            © WSA Pay 2026. All rights reserved.
+          </span>
+          <span className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-2">
+            {/* YouTube */}
+            <a
+              href="https://www.youtube.com/@worldshippingalliance2528"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+              aria-label="YouTube"
+            >
+              <Youtube className="h-5 w-5" />
+            </a>
+            {/* LinkedIn */}
+            <a
+              href="https://www.linkedin.com/company/no-access/?idOrUniversalName=18921392"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+              aria-label="LinkedIn"
+            >
+              <Linkedin className="h-5 w-5" />
+            </a>
+            {/* Facebook */}
+            <a
+              href="https://www.facebook.com/worldshippingalliance"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+              aria-label="Facebook"
+            >
+              <Facebook className="h-5 w-5" />
+            </a>
+            {/* FAQ */}
+            <a
+              href="https://wsa-elite.com/faq"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+              aria-label="FAQ"
+            >
+              <HelpCircle className="h-5 w-5" />
+            </a>
+            {/* Privacy Policy */}
+            <a
+              href="https://wsa-elite.com/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+              aria-label="Privacy Policy"
+            >
+              <ShieldCheck className="h-5 w-5" />
+            </a>
+            {/* Language */}
+           
           </span>
         </div>
       </footer>

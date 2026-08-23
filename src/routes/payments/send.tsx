@@ -100,7 +100,9 @@ function SendPayment() {
     if (!partnerId) return;
 
     // أول حاجة نحط بيانات مبدئية من الـ URL نفسه عشان يظهر اسمه فورًا من غير ما ننتظر الشبكة
-    setSelectedPartner((prev: any) => prev ?? { id: partnerId, name: partnerName, displayName: partnerName });
+    setSelectedPartner(
+      (prev: any) => prev ?? { id: partnerId, name: partnerName, displayName: partnerName },
+    );
     setIsPartnerPrefilled(true);
 
     // بعدين نحاول نجيب بيانات الشريك الكاملة (الإيميل، الصورة...) من نفس اللستة اللي عندنا،
@@ -125,9 +127,21 @@ function SendPayment() {
     try {
       setIsSearching(true);
       const response = await walletService.getAllMembers(1, search);
-      setPartners(response.data || []);
+      
+      console.log("📦 Full response from API:", response);
+      console.log("📦 response.data:", response.data);
+      
+      // ✅ فلترة البيانات: نشيل الـ balances و real_balances عشان الخصوصية
+      const filteredData = (response.data || []).map((member: any) => {
+        const { balances, real_balances, ...safeMember } = member;
+        return safeMember;
+      });
+      
+      console.log("✅ Filtered partners:", filteredData);
+      setPartners(filteredData);
     } catch (error) {
-      console.error("Error fetching partners:", error);
+      console.error("❌ Error fetching partners:", error);
+      toast.error("Failed to load partners");
     } finally {
       setIsSearching(false);
     }
@@ -136,9 +150,18 @@ function SendPayment() {
   const fetchFavorites = async () => {
     try {
       const data = await walletService.getFavorites();
-      setFavorites(data);
+      console.log("⭐ Favorites data:", data);
+      
+      // ✅ فلترة البيانات: نشيل الـ balances و real_balances عشان الخصوصية
+      const filteredData = (data || []).map((member: any) => {
+        const { balances, real_balances, ...safeMember } = member;
+        return safeMember;
+      });
+      
+      console.log("✅ Filtered favorites:", filteredData);
+      setFavorites(filteredData);
     } catch (error) {
-      console.error("Error fetching favorites:", error);
+      console.error("❌ Error fetching favorites:", error);
     }
   };
 
@@ -152,9 +175,9 @@ function SendPayment() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // ✅ العملات المتاحة من رصيد المستخدم
-  const availableCurrencies = user?.balances?.filter((b) => parseFloat(b.balance) > 0) || [];
-  const selectedBalance = availableCurrencies.find((b) => b.currency === currency);
+  // ✅ العملات المتاحة من رصيد المستخدم (اللي هو مسجل الدخول)
+  const availableCurrencies = user?.balances?.filter((b: any) => parseFloat(b.balance) > 0) || [];
+  const selectedBalance = availableCurrencies.find((b: any) => b.currency === currency);
 
   // ✅ التحقق من صحة النموذج
   const isFormValid = selectedPartner && amount && parseFloat(amount) > 0 && reference;
@@ -172,14 +195,31 @@ function SendPayment() {
         description: reference,
       });
 
-      if (result.status === 200) {
+      console.log("📤 Transfer result:", result);
+
+      if (result.status === "approved") {
         toast.success("Payment sent successfully! 🎉");
         navigate({ to: "/payments" });
       } else {
-        toast.error(result.message || "Payment failed");
+        // عرض رسالة الخطأ من الـ API
+        const errorMsg = result.error || result.message || "Payment failed";
+        toast.error(errorMsg);
+        console.log("❌ Transfer failed:", errorMsg);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Payment failed");
+      console.log("❌ Error object:", error);
+      console.log("❌ error.response:", error.response);
+      console.log("❌ error.response?.data:", error.response?.data);
+
+      // محاولة استخراج رسالة الخطأ من كل المصادر الممكنة
+      const errorMsg =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.response?.data?.msg ||
+        error.message ||
+        "Payment failed";
+      
+      toast.error(errorMsg);
     } finally {
       setIsLoading(false);
     }
@@ -359,7 +399,7 @@ function SendPayment() {
                   className="h-11 w-full rounded-lg bg-secondary/70 px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
                 >
                   {availableCurrencies.length > 0 ? (
-                    availableCurrencies.map((b) => (
+                    availableCurrencies.map((b: any) => (
                       <option key={b.currency} value={b.currency}>
                         {b.currency} (Available: {parseFloat(b.balance).toFixed(2)})
                       </option>

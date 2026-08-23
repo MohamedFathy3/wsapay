@@ -78,6 +78,13 @@ const CURRENCY_COLORS = {
   GBP: "text-green-600",
 } as const;
 
+// ✅ أسعار صرف احتياطية (fallback) لو الـ API الخارجي وقع أو الشبكة اتقطعت
+const FALLBACK_RATES: Record<string, number> = {
+  USD: 1,
+  EUR: 1.08,
+  GBP: 1.27,
+};
+
 // ============================================================
 // ✅ الشكل الحقيقي لـ response بتاع /user/transfer-report
 // (متطابق مع الـ JSON اللي بعتّه، مش الشكل القديم اللي كان فيه
@@ -163,6 +170,11 @@ function Dashboard() {
   const [reportTotal, setReportTotal] = useState<number>(0);
   const [isLoadingReport, setIsLoadingReport] = useState(false);
 
+  // ✅ State لأسعار الصرف (لتحويل كل الأرصدة لـ USD في الـ Total Balance)
+  const [exchangeRates, setExchangeRates] = useState<Record<string, number>>(FALLBACK_RATES);
+  const [isLoadingRates, setIsLoadingRates] = useState(false);
+  const [ratesAreLive, setRatesAreLive] = useState(false);
+
   // ✅ استخراج البيانات من user
   const userData = user;
   const balances = userData?.balances || [];
@@ -211,8 +223,44 @@ function Dashboard() {
     fetchData();
   }, []);
 
-  // ✅ حساب إجمالي الرصيد
-  const totalBalance = balances.reduce((sum, b) => sum + parseFloat(b.balance || "0"), 0);
+  // ✅ جلب أسعار الصرف الحقيقية عشان نحول كل العملات لـ USD بشكل صحيح
+  // (frankfurter.app: API مجاني، من غير API key، بيرجع أسعار البنك المركزي الأوروبي)
+  useEffect(() => {
+    const fetchRates = async () => {
+      try {
+        setIsLoadingRates(true);
+        const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,GBP");
+        if (!res.ok) throw new Error(`Rates API responded with ${res.status}`);
+        const data = await res.json();
+
+        if (data?.rates?.EUR && data?.rates?.GBP) {
+          setExchangeRates({
+            USD: 1,
+            // الـ API بيرجع "كام EUR/GBP في الدولار الواحد"
+            // فبنعمل معكوس عشان نحول من EUR/GBP لـ USD
+            EUR: 1 / data.rates.EUR,
+            GBP: 1 / data.rates.GBP,
+          });
+          setRatesAreLive(true);
+        }
+      } catch (error) {
+        console.error("Error fetching exchange rates, using fallback rates:", error);
+        setExchangeRates(FALLBACK_RATES);
+        setRatesAreLive(false);
+      } finally {
+        setIsLoadingRates(false);
+      }
+    };
+    fetchRates();
+  }, []);
+
+  // ✅ حساب إجمالي الرصيد بعد تحويل كل عملة لـ USD حسب سعر الصرف الحقيقي
+  const totalBalance = balances.reduce((sum, b) => {
+    const rate = exchangeRates[b.currency] ?? 1;
+    const amountInUsd = parseFloat(b.balance || "0") * rate;
+    return sum + amountInUsd;
+  }, 0);
+
   const formattedTotal = totalBalance.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -348,6 +396,16 @@ function Dashboard() {
                       })}
                     </p>
                     <p className="text-sm text-muted-foreground">Available Balance</p>
+                    {b.currency !== "USD" && (
+                      <p className="text-[11px] text-muted-foreground mt-1">
+                        ≈ $
+                        {(parseFloat(b.balance) * (exchangeRates[b.currency] ?? 1)).toLocaleString(
+                          "en-US",
+                          { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+                        )}{" "}
+                        USD
+                      </p>
+                    )}
                     {isZero && (
                       <Link
                         to="/payments/deposit"
@@ -371,12 +429,17 @@ function Dashboard() {
           <p className="flex items-center gap-2 font-semibold">
             Total Balance{" "}
             <span className="text-sm font-normal text-muted-foreground">
-              (Approx. USD Equivalent)
+              (Converted to USD)
             </span>
           </p>
-          <p className="mt-3 text-4xl font-bold">${formattedTotal}</p>
+          <p className="mt-3 flex items-center gap-2 text-4xl font-bold">
+            ${formattedTotal}
+            {isLoadingRates && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Indicative only. Currency conversion not applied.
+            {ratesAreLive
+              ? "Live exchange rates applied."
+              : "Approximate exchange rates applied (live rates unavailable)."}
           </p>
           <Link
             to="/payments/withdraw"
