@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { AppShell } from "@/components/wsa/AppShell";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 import { partnerService, Partner } from "@/services/partner.service";
 import { countryService, Country } from "@/services/country.service";
 import { toast } from "sonner";
@@ -24,16 +24,16 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/partners")({
   head: () => ({
     meta: [
-      { title: "Trading Partners — WSA Pay" },
+      { title: "Trading Partners — LNF Pay" },
       {
         name: "description",
         content:
-          "Manage your WSA Pay trading partners and payees. Add partners from the WSA network to send payments.",
+          "Manage your LNF Pay trading partners and payees. Add partners from the LNF network to send payments.",
       },
-      { property: "og:title", content: "Trading Partners — WSA Pay" },
+      { property: "og:title", content: "Trading Partners — LNF Pay" },
       {
         property: "og:description",
-        content: "Add or remove trading partners and payees in WSA Pay.",
+        content: "Add or remove trading partners and payees in LNF Pay.",
       },
     ],
   }),
@@ -73,7 +73,7 @@ const SEARCH_FIELDS = [
 ];
 
 function Partners() {
-  const { user } = useAuth();
+  const { user } = useApp();
   const [search, setSearch] = useState("");
   const [searchField, setSearchField] = useState("search");
   const [searchFavorites, setSearchFavorites] = useState("");
@@ -302,7 +302,7 @@ function Partners() {
         <div>
           <h1 className="text-3xl font-bold">Trading Partners</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage your trading partners and payees. Add partners from the WSA network to your payee
+            Manage your trading partners and payees. Add partners from the LNF network to your payee
             list to make payments.
           </p>
         </div>
@@ -330,7 +330,7 @@ function Partners() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <p className="flex gap-2 rounded-xl bg-info-soft p-4 text-sm">
           <Info className="h-5 w-5 shrink-0 text-primary" />
-          This section allows you to customize the list of WSA Pay participants with whom you do
+          This section allows you to customize the list of LNF Pay participants with whom you do
           business. Once added to your list, the partner selected will remain on your list until you
           remove them. You will only be able to transfer funds to partners that you have placed on
           your Trading Partner list.
@@ -714,9 +714,9 @@ function Partners() {
       <div className="mt-6 surface-card grid gap-3 p-6 text-sm md:grid-cols-2">
         <p className="md:col-span-2 font-semibold">Important Notes</p>
         {[
-          "Partner to partner transfers within WSA Pay are processed immediately.",
+          "Partner to partner transfers within LNF Pay are processed immediately.",
           "Withdrawals above a certain amount may require additional verification.",
-          "Withdrawals from your WSA Pay account will only be sent to the bank account that is set up in your Partner Profile.",
+          "Withdrawals from your LNF Pay account will only be sent to the bank account that is set up in your Partner Profile.",
           "Need help? Please contact our support team.",
         ].map((n) => (
           <p key={n} className="flex gap-2 text-muted-foreground">

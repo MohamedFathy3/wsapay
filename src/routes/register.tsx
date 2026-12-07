@@ -28,8 +28,8 @@ import { useCountryDetection } from "@/hooks/useCountryDetection";
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Register — WSA Pay" },
-      { name: "description", content: "Apply for a new WSA Pay account." },
+      { title: "Register — LNF Pay" },
+      { name: "description", content: "Apply for a new LNF Pay account." },
     ],
   }),
   beforeLoad: async () => {
@@ -234,7 +234,7 @@ function RegisterPage() {
         <section
           className="brand-panel relative overflow-hidden px-8 py-12 lg:px-14 lg:py-16"
           style={{
-            backgroundImage: `linear-gradient(120deg, oklch(0.34 0.13 302 / 0.9), oklch(0.44 0.17 312 / 0.82)), url(${heroBg})`,
+            backgroundImage: `linear-gradient(120deg, oklch(0.34 0.13 252 / 0.9), oklch(0.44 0.14 252 / 0.82)), url(${heroBg})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -243,12 +243,12 @@ function RegisterPage() {
           <div className="relative">
             <Logo light />
             <h1 className="mt-12 max-w-md text-4xl font-extrabold leading-tight text-white lg:text-5xl">
-              Join WSA Pay
+              Join LNF Pay
               <br />
               <span className="text-brand-magenta">Start your journey.</span>
             </h1>
             <p className="mt-5 max-w-md text-white/70">
-              Apply for a WSA Pay account and start managing your business payments.
+              Apply for a LNF Pay account and start managing your business payments.
             </p>
           </div>
         </section>
@@ -263,7 +263,7 @@ function RegisterPage() {
               </Link>
             </div>
             <p className="text-sm text-muted-foreground mb-6">
-              Fill in the details below to apply for a WSA Pay account.
+              Fill in the details below to apply for a LNF Pay account.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">

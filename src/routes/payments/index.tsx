@@ -20,20 +20,20 @@ import {
 import { useState, useEffect } from "react";
 import { AppShell } from "@/components/wsa/AppShell";
 import { StatusPill } from "../dashboard";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 import { importantNotes } from "@/lib/wsa-data";
 import { settingService, BankAccount } from "@/services/setting.service";
 
 export const Route = createFileRoute("/payments/")({
   head: () => ({
     meta: [
-      { title: "Payment Processing — WSA Pay" },
+      { title: "Payment Processing — LNF Pay" },
       {
         name: "description",
         content:
-          "Send partner payments, transfer between WSA members, withdraw funds and deposit into your USD, EUR or GBP account.",
+          "Send partner payments, transfer between LNF members, withdraw funds and deposit into your USD, EUR or GBP account.",
       },
-      { property: "og:title", content: "Payment Processing — WSA Pay" },
+      { property: "og:title", content: "Payment Processing — LNF Pay" },
       {
         property: "og:description",
         content: "Send payments, withdraw funds and manage account funding.",
@@ -61,7 +61,7 @@ const SIDEBAR = {
     { label: "Send Payment", hint: "Pay a partner", to: "/payments/send" },
     { label: "Transfer to Partner", hint: "Partner-to-partner transfer", to: "/payments/send" },
     { label: "Withdraw Funds", hint: "Send to your bank account", to: "/payments/withdraw" },
-    { label: "Deposit / Add Funds", hint: "Fund your WSA Pay account", to: "/payments/deposit" },
+    { label: "Deposit / Add Funds", hint: "Fund your LNF Pay account", to: "/payments/deposit" },
     { label: "Payment Approvals", hint: "Review and approve payments", to: "/transactions" },
     { label: "Scheduled Payments", hint: "Manage recurring payments", to: "/transactions" },
     // { label: "Payment Templates", hint: "Manage payment templates", to: "/payments/templates" },
@@ -72,7 +72,7 @@ const ACTIONS = [
   {
     icon: Send,
     title: "Send Payment",
-    body: "Pay a partner within WSA Pay",
+    body: "Pay a partner within LNF Pay",
     cta: "Send Payment",
     to: "/payments/send",
     solid: true,
@@ -96,7 +96,7 @@ const ACTIONS = [
   {
     icon: ArrowDownToLine,
     title: "Deposit Funds",
-    body: "Add funds to your WSA Pay account",
+    body: "Add funds to your LNF Pay account",
     cta: "Deposit Funds",
     to: "/payments/deposit",
     solid: false,
@@ -106,7 +106,7 @@ const ACTIONS = [
 const CURRENCY_SYMBOL = { USD: "$", EUR: "€", GBP: "£" } as const;
 
 function Payments() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading } = useApp();
   const [currency, setCurrency] = useState("USD");
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
   const [isLoadingBank, setIsLoadingBank] = useState(true);
@@ -175,7 +175,7 @@ function Payments() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="surface-card p-6">
-          <h2 className="font-semibold">Your WSA Pay Balances</h2>
+          <h2 className="font-semibold">Your LNF Pay Balances</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {balances.length > 0 ? (
               balances.map((b) => {
@@ -374,7 +374,7 @@ function Payments() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="surface-card p-6">
-          <h2 className="font-semibold">Fund Your WSA Pay Account</h2>
+          <h2 className="font-semibold">Fund Your LNF Pay Account</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Add funds to your account using the beneficiary bank details below. Select a currency to
             view details.

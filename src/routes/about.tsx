@@ -6,8 +6,8 @@ import { Info, Shield, Users, Zap } from "lucide-react";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — WSA Pay" },
-      { name: "description", content: "Learn more about WSA Pay, our mission and values." },
+      { title: "About — LNF Pay" },
+      { name: "description", content: "Learn more about LNF Pay, our mission and values." },
     ],
   }),
   component: AboutPage,
@@ -31,7 +31,7 @@ function AboutPage() {
             <Info className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold">About WSA Pay</h1>
+            <h1 className="text-3xl font-bold">About LNF Pay</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Learn more about our platform, mission, and the team behind it.
             </p>
@@ -41,7 +41,7 @@ function AboutPage() {
         <div className="surface-card p-6 mb-6">
           <h2 className="font-semibold text-xl mb-4">Our Story</h2>
           <p className="text-muted-foreground leading-relaxed">
-            WSA Pay was built to simplify business-to-business payments across the WSA network. We
+            LNF Pay was built to simplify business-to-business payments across the LNF network. We
             provide a secure, fast, and transparent platform for companies to settle invoices,
             transfer funds, and manage their multi-currency accounts.
           </p>
@@ -67,7 +67,7 @@ function AboutPage() {
             </div>
             <h3 className="font-semibold">Fast</h3>
             <p className="text-sm text-muted-foreground">
-              Instant transfers within the WSA Pay network.
+              Instant transfers within the LNF Pay network.
             </p>
           </div>
           <div className="surface-card p-6 text-center">
@@ -76,7 +76,7 @@ function AboutPage() {
             </div>
             <h3 className="font-semibold">Connected</h3>
             <p className="text-sm text-muted-foreground">
-              Built for companies across the WSA ecosystem.
+              Built for companies across the LNF ecosystem.
             </p>
           </div>
         </div>

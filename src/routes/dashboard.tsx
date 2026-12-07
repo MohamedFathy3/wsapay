@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -6,7 +7,6 @@ import {
   Download,
   DollarSign,
   Euro,
-  FileText,
   PoundSterling,
   Plus,
   Send,
@@ -18,11 +18,11 @@ import {
   Clock,
   AlertTriangle,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { AppShell } from "@/components/wsa/AppShell";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 import { depositAccounts } from "@/lib/wsa-data";
-import { settingService, BankAccount } from "@/services/setting.service";
+import { settingService } from "@/services/setting.service";
 import api from "@/lib/api"; // ✅ استيراد الـ api بتاعك
 
 export const Route = createFileRoute("/dashboard")({
@@ -43,14 +43,14 @@ const QUICK = [
   {
     icon: Send,
     title: "Pay a Partner",
-    body: "Send payment to another WSA member.",
+    body: "Send payment to another LNF member.",
     cta: "Make Payment",
     to: "/payments/send",
   },
   {
     icon: ArrowDownToLine,
     title: "Deposit Funds",
-    body: "Add funds to your WSA Pay account.",
+    body: "Add funds to your LNF Pay account.",
     cta: "Deposit",
     to: "/payments/deposit",
   },
@@ -84,6 +84,7 @@ const FALLBACK_RATES: Record<string, number> = {
   EUR: 1.08,
   GBP: 1.27,
 };
+const DASHBOARD_STALE_TIME = 60_000;
 
 // ============================================================
 // ✅ الشكل الحقيقي لـ response بتاع /user/transfer-report
@@ -157,23 +158,60 @@ interface TransferReportResponse {
 }
 
 function Dashboard() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading } = useApp();
   const [currency, setCurrency] = useState<keyof typeof depositAccounts>("USD");
-  const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
-  const [isLoadingBank, setIsLoadingBank] = useState(false);
+  const bankAccountsQuery = useQuery({
+    queryKey: ["dashboard", user?.id, "bank-accounts"],
+    queryFn: settingService.getBankAccounts,
+    enabled: !!user?.id,
+    staleTime: DASHBOARD_STALE_TIME,
+  });
+  const reportQuery = useQuery({
+    queryKey: ["dashboard", user?.id, "transfer-report"],
+    queryFn: async () => {
+      const response = await api.get<TransferReportResponse>("/user/transfer-report");
+      if (response.data.result !== "success") {
+        throw new Error(response.data.message || "Failed to load dashboard report");
+      }
 
-  // ✅ State للـ Report (الشكل الجديد: summary + data[] + daily[])
-  const [reportSummary, setReportSummary] = useState<TransferReportResponse["summary"] | null>(
-    null,
-  );
-  const [reportRows, setReportRows] = useState<ReportTransaction[]>([]);
-  const [reportTotal, setReportTotal] = useState<number>(0);
-  const [isLoadingReport, setIsLoadingReport] = useState(false);
+      return {
+        summary: response.data.summary ?? null,
+        rows: response.data.data ?? [],
+        total: response.data.meta?.total ?? response.data.summary?.transactions ?? 0,
+      };
+    },
+    enabled: !!user?.id,
+    staleTime: DASHBOARD_STALE_TIME,
+    retry: false,
+  });
+  const exchangeRatesQuery = useQuery({
+    queryKey: ["exchange-rates"],
+    queryFn: async () => {
+      try {
+        const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,GBP");
+        if (!res.ok) throw new Error(`Rates API responded with ${res.status}`);
+        const data = await res.json();
 
-  // ✅ State لأسعار الصرف (لتحويل كل الأرصدة لـ USD في الـ Total Balance)
-  const [exchangeRates, setExchangeRates] = useState<Record<string, number>>(FALLBACK_RATES);
-  const [isLoadingRates, setIsLoadingRates] = useState(false);
-  const [ratesAreLive, setRatesAreLive] = useState(false);
+        if (data?.rates?.EUR && data?.rates?.GBP) {
+          return {
+            USD: 1,
+            EUR: 1 / data.rates.EUR,
+            GBP: 1 / data.rates.GBP,
+          };
+        }
+      } catch (error) {
+        console.error("Error fetching exchange rates, using fallback rates:", error);
+      }
+      return FALLBACK_RATES;
+    },
+    staleTime: DASHBOARD_STALE_TIME,
+    retry: false,
+  });
+  const bankAccounts = bankAccountsQuery.data ?? [];
+  const reportSummary = reportQuery.data?.summary ?? null;
+  const reportRows = reportQuery.data?.rows ?? [];
+  const reportTotal = reportQuery.data?.total ?? 0;
+  const exchangeRates = exchangeRatesQuery.data ?? FALLBACK_RATES;
 
   // ✅ استخراج البيانات من user
   const userData = user;
@@ -183,7 +221,7 @@ function Dashboard() {
   const partners = userData?.Partners || [];
   const userName = userData?.name || "User";
   const companyName = userData?.displayName || userData?.email_company || "Company";
-  const memberId = userData?.id ? `WSA${String(userData.id).padStart(6, "0")}` : "WSA000000";
+  const memberId = userData?.id ? `LNF${String(userData.id).padStart(6, "0")}` : "LNF000000";
   const status = userData?.status || "active";
 
   // ✅ التحقق من اكتمال الملف الشخصي
@@ -193,78 +231,6 @@ function Dashboard() {
     userData?.state &&
     userData?.postalCode &&
     userData?.first_name_administrator;
-
-  // ✅ جلب الحسابات البنكية وجلب الـ Report
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setIsLoadingBank(true);
-        setIsLoadingReport(true);
-
-        // جلب الحسابات
-        const accounts = await settingService.getBankAccounts();
-        setBankAccounts(accounts);
-
-        // ✅ جلب الـ Report من الـ API — الشكل الحقيقي هو:
-        // { data: [...], summary: {...}, meta: {...}, result, message, status }
-        const response = await api.get<TransferReportResponse>("/user/transfer-report");
-        if (response.data?.result === "success") {
-          setReportSummary(response.data.summary ?? null);
-          setReportRows(response.data.data ?? []);
-          setReportTotal(response.data.meta?.total ?? response.data.summary?.transactions ?? 0);
-        }
-      } catch (error) {
-        console.error("Error fetching dashboard data:", error);
-      } finally {
-        setIsLoadingBank(false);
-        setIsLoadingReport(false);
-      }
-    };
-    fetchData();
-  }, []);
-
-  // ✅ جلب أسعار الصرف الحقيقية عشان نحول كل العملات لـ USD بشكل صحيح
-  // (frankfurter.app: API مجاني، من غير API key، بيرجع أسعار البنك المركزي الأوروبي)
-  useEffect(() => {
-    const fetchRates = async () => {
-      try {
-        setIsLoadingRates(true);
-        const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,GBP");
-        if (!res.ok) throw new Error(`Rates API responded with ${res.status}`);
-        const data = await res.json();
-
-        if (data?.rates?.EUR && data?.rates?.GBP) {
-          setExchangeRates({
-            USD: 1,
-            // الـ API بيرجع "كام EUR/GBP في الدولار الواحد"
-            // فبنعمل معكوس عشان نحول من EUR/GBP لـ USD
-            EUR: 1 / data.rates.EUR,
-            GBP: 1 / data.rates.GBP,
-          });
-          setRatesAreLive(true);
-        }
-      } catch (error) {
-        console.error("Error fetching exchange rates, using fallback rates:", error);
-        setExchangeRates(FALLBACK_RATES);
-        setRatesAreLive(false);
-      } finally {
-        setIsLoadingRates(false);
-      }
-    };
-    fetchRates();
-  }, []);
-
-  // ✅ حساب إجمالي الرصيد بعد تحويل كل عملة لـ USD حسب سعر الصرف الحقيقي
-  const totalBalance = balances.reduce((sum, b) => {
-    const rate = exchangeRates[b.currency] ?? 1;
-    const amountInUsd = parseFloat(b.balance || "0") * rate;
-    return sum + amountInUsd;
-  }, 0);
-
-  const formattedTotal = totalBalance.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
   // ============================================================
   // ✅ إحصائيات المعاملات — الشهر الحالي (من reportSummary)
@@ -306,7 +272,7 @@ function Dashboard() {
   const chartMax = Math.max(...chartValues, 1);
 
   // ✅ عرض حالة التحميل
-  if (isLoading || isLoadingReport) {
+  if ((!user && isLoading) || reportQuery.isLoading || bankAccountsQuery.isLoading) {
     return (
       <AppShell>
         <div className="flex min-h-[60vh] items-center justify-center">
@@ -329,7 +295,7 @@ function Dashboard() {
         <div>
           <h1 className="text-3xl font-bold">Welcome back, {userName}</h1>
           <p className="mt-1 text-lg font-semibold text-foreground/80">{companyName}</p>
-          <p className="text-sm text-muted-foreground">WSA Member ID: {memberId}</p>
+          <p className="text-sm text-muted-foreground">LNF Member ID: {memberId}</p>
           <span
             className={`mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
               status === "approved" || status === "active"
@@ -342,7 +308,7 @@ function Dashboard() {
                 status === "approved" || status === "active" ? "bg-success" : "bg-warning"
               }`}
             />
-            WSA Pay Account {status === "approved" || status === "active" ? "Active" : "Pending"}
+            LNF Pay Account {status === "approved" || status === "active" ? "Active" : "Pending"}
           </span>
         </div>
         <div className="ml-auto flex flex-wrap gap-3">
@@ -361,9 +327,9 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="mt-8">
         <div className="surface-card p-6">
-          <h2 className="font-semibold">Your WSA Pay Balances</h2>
+          <h2 className="font-semibold">Your LNF Pay Balances</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {balances.length > 0 ? (
               balances.map((b) => {
@@ -424,36 +390,6 @@ function Dashboard() {
             )}
           </div>
         </div>
-
-        <div className="surface-card p-6">
-          <p className="flex items-center gap-2 font-semibold">
-            Total Balance{" "}
-            <span className="text-sm font-normal text-muted-foreground">
-              (Converted to USD)
-            </span>
-          </p>
-          <p className="mt-3 flex items-center gap-2 text-4xl font-bold">
-            ${formattedTotal}
-            {isLoadingRates && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {ratesAreLive
-              ? "Live exchange rates applied."
-              : "Approximate exchange rates applied (live rates unavailable)."}
-          </p>
-          <Link
-            to="/payments/withdraw"
-            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary/10 text-sm font-semibold text-primary hover:bg-primary/20"
-          >
-            <ArrowUpFromLine className="h-4 w-4" /> Request Withdrawal
-          </Link>
-          <Link
-            to="/transactions"
-            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-secondary text-sm font-semibold hover:bg-secondary/80"
-          >
-            <FileText className="h-4 w-4" /> View Statements
-          </Link>
-        </div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
@@ -489,6 +425,11 @@ function Dashboard() {
               )
             </span>
           </h2>
+          {reportQuery.isError && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              Could not refresh report data. Showing recent account activity where available.
+            </p>
+          )}
           <div className="mt-4 grid gap-3 sm:grid-cols-4">
             {[
               ["Money Received", `$${totalReceived.toFixed(2)}`, "text-success"],
@@ -672,7 +613,7 @@ function Dashboard() {
                 <div className="flex-1">
                   <p className="text-sm font-semibold">Complete your profile</p>
                   <p className="text-xs text-muted-foreground">
-                    Add your company details to improve your WSA Pay experience.
+                    Add your company details to improve your LNF Pay experience.
                   </p>
                   <Link
                     to="/profile"
@@ -751,11 +692,11 @@ function Dashboard() {
         <div className="flex flex-wrap items-center gap-4">
           <div>
             <h2 className="font-semibold">
-              WSA Pay Bank Account Details{" "}
+              LNF Pay Bank Account Details{" "}
               <span className="text-sm font-normal text-muted-foreground">(For Deposits)</span>
             </h2>
             <p className="text-sm text-muted-foreground">
-              Use the bank details below to fund your WSA Pay account.
+              Use the bank details below to fund your LNF Pay account.
             </p>
           </div>
           <div className="ml-auto flex items-center gap-3">
@@ -765,7 +706,7 @@ function Dashboard() {
           </div>
         </div>
 
-        {isLoadingBank ? (
+        {bankAccountsQuery.isLoading ? (
           <div className="flex justify-center py-8">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>

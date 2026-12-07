@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/wsa/AppShell";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 import { walletService } from "@/services/wallet.service";
 import { toast } from "sonner";
 
@@ -30,8 +30,8 @@ type SendPaymentSearch = {
 export const Route = createFileRoute("/payments/send")({
   head: () => ({
     meta: [
-      { title: "Send Payment — WSA Pay" },
-      { name: "description", content: "Make a payment to one of your WSA Pay trading partners." },
+      { title: "Send Payment — LNF Pay" },
+      { name: "description", content: "Make a payment to one of your LNF Pay trading partners." },
     ],
   }),
   // ✅ بنحول الـ query params الجاية من الرابط (partnerId/partnerName) لقيم من نوع
@@ -63,7 +63,7 @@ const SIDEBAR = {
     { label: "Send Payment", hint: "Pay a partner", to: "/payments/send" },
     { label: "Transfer to Partner", hint: "Partner-to-partner transfer", to: "/payments/send" },
     { label: "Withdraw Funds", hint: "Send to your bank account", to: "/payments/withdraw" },
-    { label: "Deposit / Add Funds", hint: "Fund your WSA Pay account", to: "/payments/deposit" },
+    { label: "Deposit / Add Funds", hint: "Fund your LNF Pay account", to: "/payments/deposit" },
     { label: "Payment Approvals", hint: "Review and approve payments", to: "/transactions" },
     { label: "Scheduled Payments", hint: "Manage recurring payments", to: "/transactions" },
     { label: "Payment Templates", hint: "Manage payment templates", to: "/payments/templates" },
@@ -72,7 +72,7 @@ const SIDEBAR = {
 
 function SendPayment() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user } = useApp();
   // ✅ partnerId / partnerName اللي جايين من رابط "Transfer" في صفحة /payments
   const { partnerId, partnerName } = Route.useSearch();
 
@@ -268,7 +268,7 @@ function SendPayment() {
           <div>
             <h1 className="text-2xl font-bold">Send Payment</h1>
             <p className="text-sm text-muted-foreground">
-              Make a payment to one of your WSA Pay trading partners.
+              Make a payment to one of your LNF Pay trading partners.
             </p>
           </div>
         </div>
@@ -484,7 +484,7 @@ function SendPayment() {
                 <div>
                   <p className="text-sm font-semibold">Important Note</p>
                   <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
-                    <li>• Payments to partners within WSA Pay are processed immediately.</li>
+                    <li>• Payments to partners within LNF Pay are processed immediately.</li>
                     <li>
                       • Ensure your payment reference is correct, it will be shown to your partner.
                     </li>

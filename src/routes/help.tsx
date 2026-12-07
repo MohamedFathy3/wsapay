@@ -6,7 +6,7 @@ import { HelpCircle, FileText, Mail, MessageSquare } from "lucide-react";
 export const Route = createFileRoute("/help")({
   head: () => ({
     meta: [
-      { title: "Help Center — WSA Pay" },
+      { title: "Help Center — LNF Pay" },
       { name: "description", content: "Find answers to frequently asked questions and support." },
     ],
   }),
@@ -47,7 +47,7 @@ function HelpPage() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <span className="text-primary mt-0.5">•</span>
-                How to create your WSA Pay account
+                How to create your LNF Pay account
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-primary mt-0.5">•</span>

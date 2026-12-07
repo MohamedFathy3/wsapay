@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 interface SettingsTabProps {
   userData: any;
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<unknown>;
 }
 
 export function SettingsTab({ userData, refreshUser }: SettingsTabProps) {

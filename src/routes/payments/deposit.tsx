@@ -16,7 +16,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/wsa/AppShell";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 import { settingService, BankAccount } from "@/services/setting.service";
 import { toast } from "sonner";
 import api from "@/lib/api"; // ✅ استيراد الـ axios api بتاعك
@@ -24,8 +24,8 @@ import api from "@/lib/api"; // ✅ استيراد الـ axios api بتاعك
 export const Route = createFileRoute("/payments/deposit")({
   head: () => ({
     meta: [
-      { title: "Deposit Funds — WSA Pay" },
-      { name: "description", content: "Add funds to your WSA Pay account." },
+      { title: "Deposit Funds — LNF Pay" },
+      { name: "description", content: "Add funds to your LNF Pay account." },
     ],
   }),
   beforeLoad: async () => {
@@ -48,7 +48,7 @@ const SIDEBAR = {
     { label: "Send Payment", hint: "Pay a partner", to: "/payments/send" },
     { label: "Transfer to Partner", hint: "Partner-to-partner transfer", to: "/payments/send" },
     { label: "Withdraw Funds", hint: "Send to your bank account", to: "/payments/withdraw" },
-    { label: "Deposit / Add Funds", hint: "Fund your WSA Pay account", to: "/payments/deposit" },
+    { label: "Deposit / Add Funds", hint: "Fund your LNF Pay account", to: "/payments/deposit" },
     { label: "Payment Approvals", hint: "Review and approve payments", to: "/transactions" },
     { label: "Scheduled Payments", hint: "Manage recurring payments", to: "/transactions" },
     { label: "Payment Templates", hint: "Manage payment templates", to: "/payments/templates" },
@@ -79,7 +79,7 @@ const makeDeposit = async (data: { amount: number; currency: string; description
 };
 
 function DepositFunds() {
-  const { user } = useAuth();
+  const { user } = useApp();
   const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
   const [isLoadingBank, setIsLoadingBank] = useState(true);
@@ -154,7 +154,7 @@ function DepositFunds() {
       const response = await makeDeposit({
         amount: amount,
         currency: depositCurrency,
-        description: depositDescription || `Deposit to WSA Pay account`,
+        description: depositDescription || `Deposit to LNF Pay account`,
       });
 
       // ✅ عرض الـ Toast بتصميم أبيض صافي (مش أسود)
@@ -230,13 +230,13 @@ function DepositFunds() {
       <div className="max-w-5xl mx-auto p-4">
         {/* ✅ Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full gradient-primary text-primary-foreground">
             <ArrowDownToLine className="h-6 w-6" />
           </div>
           <div>
             <h1 className="text-2xl font-bold">Deposit Funds</h1>
             <p className="text-sm text-muted-foreground">
-              Add funds to your WSA Pay account by transferring to our partner bank accounts below.
+              Add funds to your LNF Pay account by transferring to our partner bank accounts below.
             </p>
           </div>
         </div>
@@ -247,7 +247,7 @@ function DepositFunds() {
             {/* Select Account */}
             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
               <h2 className="font-semibold mb-4 text-sm text-slate-600 uppercase tracking-wide">
-                Select WSA Pay Deposit Account
+                Select LNF Pay Deposit Account
               </h2>
 
               {isLoadingBank ? (
@@ -264,8 +264,8 @@ function DepositFunds() {
                         onClick={() => setSelectedAccountId(account.id)}
                         className={`text-left rounded-lg border p-3 transition-all ${
                           selectedAccountId === account.id
-                            ? "border-blue-600 ring-2 ring-blue-600/20 bg-blue-50/50"
-                            : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"
+                            ? "border-primary ring-2 ring-primary/20 bg-primary/5"
+                            : "border-slate-200 hover:border-primary/40 hover:bg-slate-50"
                         }`}
                       >
                         <div className="flex items-center gap-2 mb-1">
@@ -286,7 +286,7 @@ function DepositFunds() {
               <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-4 border-b pb-3">
                   <div className="flex items-center gap-2">
-                    <Landmark className="h-4 w-4 text-blue-600" />
+                    <Landmark className="h-4 w-4 text-primary" />
                     <h2 className="font-semibold text-sm text-slate-700">Deposit Instructions</h2>
                   </div>
                 </div>
@@ -320,7 +320,7 @@ function DepositFunds() {
                             onClick={() =>
                               copyToClipboard(selectedAccount.accountNumber!, "Account")
                             }
-                            className="text-muted-foreground hover:text-blue-600"
+                            className="text-muted-foreground hover:text-primary"
                           >
                             {copied === "Account" ? (
                               <Check className="h-4 w-4 text-green-600" />
@@ -342,7 +342,7 @@ function DepositFunds() {
                           </span>
                           <button
                             onClick={() => copyToClipboard(selectedAccount.swift!, "SWIFT")}
-                            className="text-muted-foreground hover:text-blue-600"
+                            className="text-muted-foreground hover:text-primary"
                           >
                             {copied === "SWIFT" ? (
                               <Check className="h-4 w-4 text-green-600" />
@@ -363,7 +363,7 @@ function DepositFunds() {
           <div>
             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm sticky top-6">
               <div className="flex items-center gap-2 mb-4 border-b pb-3">
-                <Wallet className="h-5 w-5 text-blue-600" />
+                <Wallet className="h-5 w-5 text-primary" />
                 <h2 className="text-lg font-bold text-slate-800">Make a Deposit</h2>
               </div>
 
@@ -377,7 +377,7 @@ function DepositFunds() {
                     <select
                       value={depositCurrency}
                       onChange={(e) => setDepositCurrency(e.target.value)}
-                      className="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
                     >
                       {availableCurrencies.length > 0 ? (
                         availableCurrencies.map((b) => (
@@ -415,7 +415,7 @@ function DepositFunds() {
                       placeholder="0.00"
                       value={depositAmount}
                       onChange={(e) => setDepositAmount(e.target.value)}
-                      className="w-full border border-slate-300 rounded-lg pl-8 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full border border-slate-300 rounded-lg pl-8 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                       required
                     />
                   </div>
@@ -431,7 +431,7 @@ function DepositFunds() {
                     placeholder="e.g. Initial deposit, Invoice #123..."
                     value={depositDescription}
                     onChange={(e) => setDepositDescription(e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
 
@@ -439,7 +439,7 @@ function DepositFunds() {
                 <button
                   type="submit"
                   disabled={isSubmitting || !selectedAccount}
-                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 mt-2"
+                  className="w-full gradient-primary disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 mt-2"
                 >
                   {isSubmitting ? (
                     <>
@@ -453,9 +453,9 @@ function DepositFunds() {
                 </button>
 
                 {/* Info */}
-                <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-100 rounded-lg mt-2">
-                  <AlertCircle className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-                  <p className="text-xs text-blue-800">
+                <div className="flex items-start gap-2 p-3 bg-primary/5 border border-primary/15 rounded-lg mt-2">
+                  <AlertCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                  <p className="text-xs text-primary">
                     By clicking "Deposit Funds", you acknowledge that you have transferred the funds
                     to the bank account details displayed on the left.
                   </p>

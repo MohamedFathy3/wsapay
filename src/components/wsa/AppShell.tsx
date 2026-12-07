@@ -4,7 +4,7 @@ import { Bell, ChevronDown, HelpCircle, LogOut, User, Settings, Shield } from "l
 import type { ReactNode } from "react";
 import { useState, useEffect } from "react";
 import { Logo } from "./Logo";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 import { useNavigate } from "@tanstack/react-router";
 import { NotificationDropdown } from "./NotificationDropdown"; // ✅ import
 
@@ -23,11 +23,15 @@ export function AppShell({
   sidebar,
 }: {
   children: ReactNode;
-  sidebar?: { title: string; items: { label: string; hint?: string; to: string }[] };
+  sidebar?: {
+    title: string;
+    items: { label: string; hint?: string; to: string; hash?: string }[];
+  };
 }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { user, logout, isAuthenticated } = useAuth();
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const { user, logout, isAuthenticated } = useApp();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
@@ -77,7 +81,7 @@ export function AppShell({
       <header className="brand-panel sticky top-0 z-30">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-8 px-6">
           <Link to="/dashboard">
-            <img src="/WSAPAYLogo-03.png" alt="WSA Pay" className="h-20 w-auto cover" />
+            <span className="text-xl font-bold tracking-tight text-white">LNF Pay</span>
           </Link>
           <nav className="hidden items-center gap-1 lg:flex">
             {NAV.map((item) => {
@@ -192,11 +196,19 @@ export function AppShell({
             </p>
             <nav className="mt-4 space-y-1">
               {sidebar.items.map((item) => {
-                const active = pathname === item.to;
+                const active =
+                  pathname === item.to &&
+                  (item.hash
+                    ? hash === item.hash ||
+                      hash === item.hash.replace(/^#/, "") ||
+                      (!hash && item.hash === "#profile")
+                    : true);
                 return (
                   <Link
                     key={item.label}
                     to={item.to}
+                    hash={item.hash}
+                    aria-current={active ? "page" : undefined}
                     className={`block rounded-lg px-3 py-2.5 text-sm transition-colors ${
                       active
                         ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
@@ -232,10 +244,10 @@ export function AppShell({
 
       <footer className="brand-panel">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-8 gap-y-3 px-6 py-6 text-sm text-white/70">
-          <img src="/favicon.png" alt="WSA Pay" className="h-8 w-auto" />
+          <span className="font-bold text-white">LNF Pay</span>
 
           <Link to="/about" className="hover:text-white transition-colors">
-            About WSA Pay
+            About LNF Pay
           </Link>
 
           <Link to="/help" className="hover:text-white transition-colors">
@@ -254,7 +266,7 @@ export function AppShell({
             Privacy Policy
           </Link>
 
-          <span className="ml-auto">© 2026 WSA. All rights reserved.</span>
+          <span className="ml-auto">© 2026 LNF. All rights reserved.</span>
         </div>
       </footer>
     </div>

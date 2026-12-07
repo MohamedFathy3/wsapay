@@ -10,7 +10,7 @@ import React, {
   useRef,
 } from "react";
 import { notificationService, Notification } from "@/services/Notification.service";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 
 interface NotificationContextType {
   notifications: Notification[];
@@ -39,7 +39,7 @@ interface NotificationProviderProps {
 }
 
 export const NotificationProvider = ({ children }: NotificationProviderProps) => {
-  const { user } = useAuth(); // ✅ جلب المستخدم
+  const { user } = useApp(); // ✅ جلب المستخدم
   const userId = user?.id; // ✅ خذ الـ user_id
 
   const [notifications, setNotifications] = useState<Notification[]>([]);

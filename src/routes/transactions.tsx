@@ -25,13 +25,13 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/transactions")({
   head: () => ({
     meta: [
-      { title: "Transactions — WSA Pay" },
+      { title: "Transactions — LNF Pay" },
       {
         name: "description",
         content:
-          "Review all WSA Pay transactions: sent payments, received payments, deposits and withdrawals.",
+          "Review all LNF Pay transactions: sent payments, received payments, deposits and withdrawals.",
       },
-      { property: "og:title", content: "Transactions — WSA Pay" },
+      { property: "og:title", content: "Transactions — LNF Pay" },
       {
         property: "og:description",
         content: "Full transaction history across USD, EUR and GBP accounts.",
@@ -337,7 +337,7 @@ function Transactions() {
       XLSX.utils.book_append_sheet(workbook, worksheet, "Transactions");
 
       const dateStamp = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(workbook, `wsa-pay-transactions-${dateStamp}.xlsx`);
+      XLSX.writeFile(workbook, `lnf-pay-transactions-${dateStamp}.xlsx`);
 
       toast.success(`Exported ${rows.length} transaction${rows.length > 1 ? "s" : ""}`);
     } catch (error) {
@@ -354,7 +354,7 @@ function Transactions() {
         <div>
           <h1 className="text-3xl font-bold">Transactions</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            All payments, deposits and withdrawals across your WSA Pay accounts.
+            All payments, deposits and withdrawals across your LNF Pay accounts.
           </p>
         </div>
         <button

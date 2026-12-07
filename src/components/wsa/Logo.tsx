@@ -23,20 +23,14 @@ export function Logo({ light, src }: LogoProps) {
           // وإضافة rounded إذا أردت حواف دائرية
           className="h-30 w-auto object-contain"
         />
-        <span className={textClasses}>WSA Pay</span>
+        <span className={textClasses}>LNF Pay</span>
       </Link>
     );
   }
 
   return (
     <Link to="/dashboard" className={linkClasses}>
-      <img
-        src="/WSAPAYLogo-03.png"
-        alt="WSA Pay Logo"
-        // 🔥 نفس التعديل هنا (h-10 أو h-12)
-        className="h-20 w-auto object-cover"
-      />
-      <span className={textClasses}>WSA Pay</span>
+      <span className={textClasses}>LNF Pay</span>
     </Link>
   );
 }

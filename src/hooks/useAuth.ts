@@ -1,20 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // src/hooks/useAuth.ts
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { authService } from "@/services/auth.service";
 import { tokenService } from "@/services/token.service";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import type { User } from "@/types/auth.types";
 
 export const useAuth = () => {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(() => authService.getCurrentUser());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<any>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!tokenService.getToken());
   const navigate = useNavigate();
 
   // ✅ دالة جلب المستخدم - استخدم authService.checkAuth()
-  const fetchUser = async () => {
+  const fetchUser = useCallback(async () => {
     try {
       const userData = await authService.checkAuth();
       if (userData) {
@@ -31,7 +32,7 @@ export const useAuth = () => {
       console.error("Error fetching user:", error);
       throw error;
     }
-  };
+  }, []);
 
   useEffect(() => {
     const checkAuth = async () => {

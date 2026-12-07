@@ -9,8 +9,8 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact Support — WSA Pay" },
-      { name: "description", content: "Get in touch with the WSA Pay support team." },
+      { title: "Contact Support — LNF Pay" },
+      { name: "description", content: "Get in touch with the LNF Pay support team." },
     ],
   }),
   component: ContactPage,

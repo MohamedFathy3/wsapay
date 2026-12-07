@@ -31,7 +31,7 @@ export const recentActivity = [
   },
   {
     date: "07 Aug 2026",
-    company: "WSA Pay Deposit",
+    company: "LNF Pay Deposit",
     ref: "DEP-10291",
     type: "Deposit",
     amount: "+$5,000.00 USD",
@@ -139,10 +139,10 @@ export const companyUsers = [
 ];
 
 export const importantNotes = [
-  "Please allow 72 hours for the processing of withdrawals and deposits in your WSA Pay account.",
-  "Partner to partner transfers within WSA Pay are processed immediately.",
+  "Please allow 72 hours for the processing of withdrawals and deposits in your LNF Pay account.",
+  "Partner to partner transfers within LNF Pay are processed immediately.",
   "A minimum account balance of USD 1.00 / EUR 1.00 / GBP 1.00 is required at all times.",
-  "Deposits made in any other currency will remain in that currency in your WSA Pay account.",
+  "Deposits made in any other currency will remain in that currency in your LNF Pay account.",
   "For security, withdrawals will only be sent to the bank account(s) registered in your profile.",
   "Withdrawals above a certain amount may require additional verification.",
 ];
@@ -157,7 +157,7 @@ export const depositAccounts = {
     ["Beneficiary Address", "210 North University Drive, Suite 700, Coral Springs, FL 33071, USA"],
     ["Beneficiary Account #", "9145101236"],
     ["Account Type", "Checking"],
-    ["Payment Reference", "WSA Member ID + Company Name"],
+    ["Payment Reference", "LNF Member ID + Company Name"],
   ],
   EUR: [
     ["Beneficiary Bank (Field 57)", "Royal Bank of Scotland"],

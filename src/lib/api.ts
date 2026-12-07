@@ -3,6 +3,7 @@ import axios, { AxiosError } from "axios";
 import { tokenService } from "@/services/token.service";
 
 const API_BASE_URL = "/api";
+export const API_DATA_MUTATED_EVENT = "app:api-data-mutated";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -29,7 +30,19 @@ api.interceptors.request.use(
 
 // ✅ معالجة 401 Unauthorized
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const method = response.config.method?.toUpperCase();
+    const url = response.config.url || "";
+    if (
+      typeof window !== "undefined" &&
+      ["POST", "PUT", "PATCH", "DELETE"].includes(method || "") &&
+      !url.includes("/login/")
+    ) {
+      window.dispatchEvent(new Event(API_DATA_MUTATED_EVENT));
+    }
+
+    return response;
+  },
   async (error: AxiosError) => {
     if (error.response?.status === 401) {
       console.log("🔐 Unauthorized - clearing session");

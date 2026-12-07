@@ -6,8 +6,8 @@ import { Shield, Lock, Eye, FileText } from "lucide-react";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — WSA Pay" },
-      { name: "description", content: "Read how WSA Pay protects your privacy and data." },
+      { title: "Privacy Policy — LNF Pay" },
+      { name: "description", content: "Read how LNF Pay protects your privacy and data." },
     ],
   }),
   component: PrivacyPage,

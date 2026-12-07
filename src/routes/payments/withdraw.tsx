@@ -12,15 +12,15 @@ import {
   Building2,
 } from "lucide-react";
 import { AppShell } from "@/components/wsa/AppShell";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 import { toast } from "sonner";
 import api from "@/lib/api"; // ✅ استخدام الـ axios بتاعك
 
 export const Route = createFileRoute("/payments/withdraw")({
   head: () => ({
     meta: [
-      { title: "Withdraw Funds — WSA Pay" },
-      { name: "description", content: "Withdraw available funds from your WSA Pay account." },
+      { title: "Withdraw Funds — LNF Pay" },
+      { name: "description", content: "Withdraw available funds from your LNF Pay account." },
     ],
   }),
   beforeLoad: async () => {
@@ -43,7 +43,7 @@ const SIDEBAR = {
     { label: "Send Payment", hint: "Pay a partner", to: "/payments/send" },
     { label: "Transfer to Partner", hint: "Partner-to-partner transfer", to: "/payments/send" },
     { label: "Withdraw Funds", hint: "Send to your bank account", to: "/payments/withdraw" },
-    { label: "Deposit / Add Funds", hint: "Fund your WSA Pay account", to: "/payments/deposit" },
+    { label: "Deposit / Add Funds", hint: "Fund your LNF Pay account", to: "/payments/deposit" },
     { label: "Payment Approvals", hint: "Review and approve payments", to: "/transactions" },
     { label: "Scheduled Payments", hint: "Manage recurring payments", to: "/transactions" },
     { label: "Payment Templates", hint: "Manage payment templates", to: "/payments/templates" },
@@ -81,7 +81,7 @@ const getCurrencySymbol = (currency: string) => {
 
 function WithdrawFunds() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user } = useApp();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [currency, setCurrency] = useState("USD");
@@ -190,7 +190,7 @@ function WithdrawFunds() {
           <div>
             <h1 className="text-2xl font-bold">Withdraw Funds</h1>
             <p className="text-sm text-muted-foreground">
-              Withdraw available funds from your WSA Pay account to your registered bank account.
+              Withdraw available funds from your LNF Pay account to your registered bank account.
             </p>
           </div>
         </div>

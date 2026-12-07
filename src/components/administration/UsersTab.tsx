@@ -10,7 +10,7 @@ export function UsersTab({ subAccounts }: UsersTabProps) {
     <div className="mt-6 surface-card p-6">
       <h2 className="font-semibold">Users in Your Company</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Manage users, roles and permissions for your WSA Pay account.
+        Manage users, roles and permissions for your LNF Pay account.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <div className="flex min-w-64 flex-1 items-center gap-2 rounded-lg bg-secondary/70 px-3">

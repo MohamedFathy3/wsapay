@@ -6,8 +6,8 @@ import { Shield, Lock, Key, Eye } from "lucide-react";
 export const Route = createFileRoute("/security")({
   head: () => ({
     meta: [
-      { title: "Security — WSA Pay" },
-      { name: "description", content: "WSA Pay Security measures." },
+      { title: "Security — LNF Pay" },
+      { name: "description", content: "LNF Pay Security measures." },
     ],
   }),
   component: SecurityPage,

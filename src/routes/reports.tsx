@@ -32,7 +32,7 @@ import { LineChart } from "@/components/wsa/LineChart";
 export const Route = createFileRoute("/reports")({
   head: () => ({
     meta: [
-      { title: "Reports & Statements — WSA Pay" },
+      { title: "Reports & Statements — LNF Pay" },
       { name: "description", content: "View your detailed transaction reports and statements." },
     ],
   }),

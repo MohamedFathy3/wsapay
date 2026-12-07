@@ -24,7 +24,7 @@ import {
 import heroBg from "@/assets/login-hero.jpg";
 import { Logo } from "@/components/wsa/Logo";
 import { WorldMapLines } from "@/components/wsa/WorldMapLines";
-import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/contexts/AppContext";
 import { toast } from "sonner";
 import { tokenService } from "@/services/token.service";
 import { authService } from "@/services/auth.service";
@@ -32,17 +32,17 @@ import { authService } from "@/services/auth.service";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "WSA Pay — Sign in to your business payments account" },
+      { title: "LNF Pay — Sign in to your business payments account" },
       {
         name: "description",
         content:
-          "Sign in to WSA Pay to send and receive company-to-company payments, settle invoices and manage USD, EUR and GBP balances.",
+          "Sign in to LNF Pay to send and receive company-to-company payments, settle invoices and manage USD, EUR and GBP balances.",
       },
-      { property: "og:title", content: "WSA Pay — Business payments, connected by WSA" },
+      { property: "og:title", content: "LNF Pay — Business payments, connected by LNF" },
       {
         property: "og:description",
         content:
-          "A secure payment and settlement platform built for companies across the WSA network.",
+          "A secure payment and settlement platform built for companies across the LNF network.",
       },
     ],
   }),
@@ -74,7 +74,7 @@ const FEATURES = [
   {
     icon: Repeat,
     title: "Send & Receive",
-    body: "Manage company-to-company payments with participating WSA partners.",
+    body: "Manage company-to-company payments with participating LNF partners.",
   },
   {
     icon: FileText,
@@ -90,7 +90,7 @@ const FEATURES = [
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { login, isLoading, error, isAuthenticated } = useAuth();
+  const { login, isLoading, error, isAuthenticated } = useApp();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -136,7 +136,7 @@ function LoginPage() {
         <section
           className="brand-panel relative overflow-hidden px-8 py-12 lg:px-14 lg:py-16"
           style={{
-            backgroundImage: `linear-gradient(120deg, oklch(0.34 0.13 302 / 0.9), oklch(0.44 0.17 312 / 0.82)), url(${heroBg})`,
+            backgroundImage: `linear-gradient(120deg, oklch(0.34 0.13 252 / 0.9), oklch(0.44 0.14 252 / 0.82)), url(${heroBg})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -147,10 +147,10 @@ function LoginPage() {
             <h1 className="mt-12 max-w-md text-4xl font-extrabold leading-tight text-white lg:text-5xl">
               Business payments,
               <br />
-              connected by <span className="text-brand-magenta">WSA.</span>
+              connected by <span className="text-brand-magenta">LNF.</span>
             </h1>
             <p className="mt-5 max-w-md text-white/70">
-              A secure payment and settlement platform built for companies across the WSA network.
+              A secure payment and settlement platform built for companies across the LNF network.
             </p>
 
             <ul className="mt-10 max-w-md divide-y divide-white/10">
@@ -191,14 +191,14 @@ function LoginPage() {
             <span className="text-border">|</span>
             <Link to="/public/support" className="flex items-center gap-2 font-semibold text-primary">
               <Headphones className="h-4 w-4" />
-              WSA Pay Support
+              LNF Pay Support
             </Link>
           </div>
 
           <div className="mx-auto mt-6 w-full max-w-md surface-card p-8">
             <h2 className="text-3xl font-bold">Welcome back</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Sign in to manage your WSA Pay account.
+              Sign in to manage your LNF Pay account.
             </p>
 
             {localError && (
@@ -303,10 +303,10 @@ function LoginPage() {
 
             <div className="mt-6 text-center">
               <p className="flex items-center justify-center gap-2 text-sm font-semibold">
-                <ShieldCheck className="h-4 w-4 text-primary" /> Secure WSA Pay access
+                <ShieldCheck className="h-4 w-4 text-primary" /> Secure LNF Pay access
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Your account and transaction activity are protected through WSA Pay security
+                Your account and transaction activity are protected through LNF Pay security
                 controls.
               </p>
             </div>
@@ -316,16 +316,16 @@ function LoginPage() {
               <span className="h-px flex-1 bg-border" />
             </div>
 
-            <h3 className="text-lg font-bold">New to WSA Pay?</h3>
+            <h3 className="text-lg font-bold">New to LNF Pay?</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              If your company is an eligible WSA member and does not yet have a WSA Pay account,
+              If your company is an eligible LNF member and does not yet have a LNF Pay account,
               start your application online.
             </p>
             <Link
               to="/register"
               className="mt-4 flex h-12 items-center justify-center gap-2 rounded-lg border-2 border-primary text-sm font-semibold text-primary"
             >
-              <UserPlus className="h-4 w-4" /> Open a WSA Pay Account
+              <UserPlus className="h-4 w-4" /> Open a LNF Pay Account
             </Link>
 
             <p className="mt-5 text-center text-sm text-muted-foreground">
@@ -338,7 +338,7 @@ function LoginPage() {
                 Having trouble signing in?
                 <br />
                 <Link to="/public/support" className="font-semibold text-primary">
-                  Contact WSA Pay Support
+                  Contact LNF Pay Support
                 </Link>
               </p>
             </div>
@@ -346,16 +346,11 @@ function LoginPage() {
         </section>
       </div>
 
-      {/* ✅ Footer مع اللوجو جنب WSA Pay */}
+      {/* ✅ Footer مع اللوجو جنب LNF Pay */}
       <footer className="brand-panel">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-8 gap-y-3 px-6 py-6 text-sm text-white/70">
           <span className="flex items-center gap-2">
-            <img 
-              src="/public/WSAPAYLogo-03.png" 
-              alt="WSA Pay Logo" 
-              className="h-5 w-auto"
-            />
-            © WSA Pay 2026. All rights reserved.
+            © LNF Pay 2026. All rights reserved.
           </span>
           <span className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-2">
             {/* YouTube */}

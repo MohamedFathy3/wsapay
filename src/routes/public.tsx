@@ -6,8 +6,8 @@ import { Logo } from "@/components/wsa/Logo";
 export const Route = createFileRoute("/public")({
   head: () => ({
     meta: [
-      { title: "WSA Pay" },
-      { name: "description", content: "WSA Pay - Business payments platform." },
+      { title: "LNF Pay" },
+      { name: "description", content: "LNF Pay - Business payments platform." },
     ],
   }),
   component: PublicLayout,
@@ -24,7 +24,7 @@ function PublicLayout() {
       {/* Footer موحد للصفحات العامة */}
       <footer className="border-t border-border/40 bg-card px-6 py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
-          <span>© 2026 WSA Pay. All rights reserved.</span>
+          <span>© 2026 LNF Pay. All rights reserved.</span>
           <div className="flex flex-wrap gap-4">
             <Link to="/public/privacy" className="hover:text-foreground">
               Privacy

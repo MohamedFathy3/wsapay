@@ -1,8 +1,10 @@
 // src/contexts/AppContext.tsx
 import React, { createContext, useContext, ReactNode, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import type { User } from "@/types/auth.types";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { API_DATA_MUTATED_EVENT } from "@/lib/api";
 
 type Theme = "light" | "dark";
 type UserRole = "admin" | "teacher" | "student";
@@ -46,7 +48,7 @@ interface AppContextType {
   lang: string;
   setLang: (lang: string) => void;
   bankAccounts: BankAccount[];
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<User | null>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -64,6 +66,7 @@ interface AppProviderProps {
 }
 
 const AppProviderInner = ({ children }: AppProviderProps) => {
+  const queryClient = useQueryClient();
   const authHook = useAuth();
   const { user, token, isLoading, isAuthenticated, login, logout, error, refreshUser } = authHook;
 
@@ -122,8 +125,27 @@ const AppProviderInner = ({ children }: AppProviderProps) => {
     localStorage.setItem("lms-theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    const handleApiDataMutation = () => {
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      if (isAuthenticated) {
+        void refreshUser().catch((error) => {
+          console.error("Failed to refresh user after an API update:", error);
+        });
+      }
+    };
+
+    window.addEventListener(API_DATA_MUTATED_EVENT, handleApiDataMutation);
+    return () => window.removeEventListener(API_DATA_MUTATED_EVENT, handleApiDataMutation);
+  }, [isAuthenticated, queryClient, refreshUser]);
+
   const toggleTheme = () => {
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
+
+  const handleLogout = () => {
+    queryClient.removeQueries({ queryKey: ["dashboard"] });
+    logout();
   };
 
   const value: AppContextType = {
@@ -136,7 +158,7 @@ const AppProviderInner = ({ children }: AppProviderProps) => {
     isInstructor,
     isStudent,
     login,
-    logout,
+    logout: handleLogout,
     error,
     setRole: setUiRole,
     theme,

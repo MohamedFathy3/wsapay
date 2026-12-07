@@ -6,8 +6,8 @@ import { FileText, CheckCircle } from "lucide-react";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms & Conditions — WSA Pay" },
-      { name: "description", content: "Read the terms and conditions for using WSA Pay." },
+      { title: "Terms & Conditions — LNF Pay" },
+      { name: "description", content: "Read the terms and conditions for using LNF Pay." },
     ],
   }),
   component: TermsPage,
@@ -39,7 +39,7 @@ function TermsPage() {
           <div>
             <h2 className="font-semibold text-lg mb-2">1. Acceptance of Terms</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              By accessing and using WSA Pay, you agree to be bound by these Terms and Conditions.
+              By accessing and using LNF Pay, you agree to be bound by these Terms and Conditions.
               If you do not agree, please do not use our services.
             </p>
           </div>
@@ -47,7 +47,7 @@ function TermsPage() {
             <h2 className="font-semibold text-lg mb-2">2. Account Responsibilities</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
               You are responsible for maintaining the confidentiality of your account credentials
-              and for all activities that occur under your account. WSA Pay is not liable for any
+              and for all activities that occur under your account. LNF Pay is not liable for any
               unauthorized access resulting from negligence.
             </p>
           </div>
@@ -55,7 +55,7 @@ function TermsPage() {
             <h2 className="font-semibold text-lg mb-2">3. Transactions</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
               All transactions are processed in accordance with our internal policies and applicable
-              laws. WSA Pay reserves the right to hold or cancel any transaction deemed suspicious.
+              laws. LNF Pay reserves the right to hold or cancel any transaction deemed suspicious.
             </p>
           </div>
           <div className="flex items-start gap-3 rounded-xl bg-primary/5 p-4">

@@ -8,8 +8,8 @@ import { WorldMapLines } from "@/components/wsa/WorldMapLines";
 export const Route = createFileRoute("/public/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — WSA Pay" },
-      { name: "description", content: "WSA Pay Privacy Policy." },
+      { title: "Privacy Policy — LNF Pay" },
+      { name: "description", content: "LNF Pay Privacy Policy." },
     ],
   }),
   component: PrivacyPage,
@@ -23,7 +23,7 @@ function PrivacyPage() {
         <section
           className="brand-panel relative overflow-hidden px-8 py-12 lg:px-14 lg:py-16"
           style={{
-            backgroundImage: `linear-gradient(120deg, oklch(0.34 0.13 302 / 0.9), oklch(0.44 0.17 312 / 0.82)), url(${heroBg})`,
+            backgroundImage: `linear-gradient(120deg, oklch(0.34 0.13 252 / 0.9), oklch(0.44 0.14 252 / 0.82)), url(${heroBg})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}

@@ -30,8 +30,8 @@ export function ProfileTab({ userData }: ProfileTabProps) {
             ["Phone", userData?.phone || "N/A"],
             ["Email", userData?.email_company || userData?.email || ""],
             [
-              "WSA Member ID",
-              userData?.id ? `WSA${String(userData.id).padStart(6, "0")}` : "WSA000000",
+              "LNF Member ID",
+              userData?.id ? `LNF${String(userData.id).padStart(6, "0")}` : "LNF000000",
             ],
             ["Company Status", userData?.status || "Active"],
           ].map(([k, v]) => (

@@ -220,7 +220,7 @@ export function BankAccountsTab({ bankAccounts, refreshUser }: BankAccountsTabPr
             "Please allow 72 hours for the processing of withdrawals and deposits.",
             "A minimum account balance of USD 1.00 / EUR 1.00 / GBP 1.00 is required.",
             "Withdrawals will only be sent to the registered bank account(s).",
-            "Partner to partner transfers within WSA Pay are processed immediately.",
+            "Partner to partner transfers within LNF Pay are processed immediately.",
             "Deposits made in any other currency will remain in that currency.",
             "Withdrawals above a certain amount may require additional verification.",
           ].map((n) => (

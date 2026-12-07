@@ -8,8 +8,8 @@ import { WorldMapLines } from "@/components/wsa/WorldMapLines";
 export const Route = createFileRoute("/public/terms")({
   head: () => ({
     meta: [
-      { title: "Terms & Conditions — WSA Pay" },
-      { name: "description", content: "WSA Pay Terms & Conditions." },
+      { title: "Terms & Conditions — LNF Pay" },
+      { name: "description", content: "LNF Pay Terms & Conditions." },
     ],
   }),
   component: TermsPage,
@@ -23,7 +23,7 @@ function TermsPage() {
         <section
           className="brand-panel relative overflow-hidden px-8 py-12 lg:px-14 lg:py-16"
           style={{
-            backgroundImage: `linear-gradient(120deg, oklch(0.34 0.13 302 / 0.9), oklch(0.44 0.17 312 / 0.82)), url(${heroBg})`,
+            backgroundImage: `linear-gradient(120deg, oklch(0.34 0.13 252 / 0.9), oklch(0.44 0.14 252 / 0.82)), url(${heroBg})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -35,7 +35,7 @@ function TermsPage() {
               Terms &amp; Conditions.
             </h1>
             <p className="mt-5 max-w-md text-white/70">
-              Please read these terms carefully before using WSA Pay.
+              Please read these terms carefully before using LNF Pay.
             </p>
           </div>
         </section>
@@ -55,7 +55,7 @@ function TermsPage() {
               <div>
                 <h3 className="font-semibold text-sm">1. Acceptance of Terms</h3>
                 <p className="text-sm text-muted-foreground">
-                  By accessing and using WSA Pay, you agree to be bound by these Terms and
+                  By accessing and using LNF Pay, you agree to be bound by these Terms and
                   Conditions. If you do not agree, please do not use our services.
                 </p>
               </div>

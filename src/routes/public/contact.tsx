@@ -5,8 +5,8 @@ import { Mail, Phone, Clock, Send } from "lucide-react";
 export const Route = createFileRoute("/public/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — WSA Pay" },
-      { name: "description", content: "Get in touch with WSA Pay." },
+      { title: "Contact — LNF Pay" },
+      { name: "description", content: "Get in touch with LNF Pay." },
     ],
   }),
   component: ContactPage,
