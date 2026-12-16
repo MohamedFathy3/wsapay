@@ -11,7 +11,7 @@ const STALE_TIME = 60_000;
 
 /** 🪝 بيانات الداشبورد: التقرير الشهري، الحسابات البنكية، والإحصائيات */
 export function useDashboard() {
-  const { user, isLoading: isUserLoading } = useApp();
+  const { user } = useApp();
   const enabled = !!user?.id;
 
   const bankAccountsQuery = useQuery({
@@ -61,10 +61,6 @@ export function useDashboard() {
     bankAccounts: bankAccountsQuery.data ?? [],
     isBankAccountsLoading: bankAccountsQuery.isLoading,
     isReportError: reportQuery.isError,
-    isLoading:
-      (!user && isUserLoading) ||
-      reportQuery.isLoading ||
-      bankAccountsQuery.isLoading,
   };
 }
 

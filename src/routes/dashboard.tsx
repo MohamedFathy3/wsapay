@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
 import { AppShell } from "@/components/wsa/AppShell";
 import { AttentionCard } from "@/components/dashboard/AttentionCard";
 import { BalancesCard } from "@/components/dashboard/BalancesCard";
@@ -27,19 +26,6 @@ export const Route = createFileRoute("/dashboard")({
 
 function Dashboard() {
   const d = useDashboard();
-
-  if (d.isLoading) {
-    return (
-      <AppShell>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">Loading dashboard...</p>
-          </div>
-        </div>
-      </AppShell>
-    );
-  }
 
   return (
     <AppShell>
