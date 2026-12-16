@@ -5,10 +5,9 @@ import type { User } from "@/types/auth.types";
 
 interface Props {
   balances: NonNullable<User["balances"]>;
-  exchangeRates: Record<string, number>;
 }
 
-export function BalancesCard({ balances, exchangeRates }: Props) {
+export function BalancesCard({ balances }: Props) {
   return (
     <div className="surface-card p-6">
       <h2 className="font-semibold">Your LNF Pay Balances</h2>
@@ -47,18 +46,6 @@ export function BalancesCard({ balances, exchangeRates }: Props) {
                 <p className="text-sm text-muted-foreground">
                   Available Balance
                 </p>
-                {b.currency !== "USD" && (
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    ≈ $
-                    {(
-                      parseFloat(b.balance) * (exchangeRates[b.currency] ?? 1)
-                    ).toLocaleString("en-US", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}{" "}
-                    USD
-                  </p>
-                )}
                 {isZero && (
                   <Link
                     to="/payments/deposit"

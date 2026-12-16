@@ -9,10 +9,7 @@ import type { TransferReportResponse } from "@/types/dashboard.types";
 
 const STALE_TIME = 60_000;
 
-// ✅ أسعار صرف احتياطية لو الـ API الخارجي وقع
-const FALLBACK_RATES: Record<string, number> = { USD: 1, EUR: 1.08, GBP: 1.27 };
-
-/** 🪝 بيانات الداشبورد: التقرير الشهري، الحسابات البنكية، أسعار الصرف، والإحصائيات */
+/** 🪝 بيانات الداشبورد: التقرير الشهري، الحسابات البنكية، والإحصائيات */
 export function useDashboard() {
   const { user, isLoading: isUserLoading } = useApp();
   const enabled = !!user?.id;
@@ -47,30 +44,6 @@ export function useDashboard() {
     retry: false,
   });
 
-  const exchangeRatesQuery = useQuery({
-    queryKey: ["exchange-rates"],
-    queryFn: async (): Promise<Record<string, number>> => {
-      try {
-        const res = await fetch(
-          "https://api.frankfurter.app/latest?from=USD&to=EUR,GBP",
-        );
-        if (!res.ok) throw new Error(`Rates API responded with ${res.status}`);
-        const data = await res.json();
-        if (data?.rates?.EUR && data?.rates?.GBP) {
-          return { USD: 1, EUR: 1 / data.rates.EUR, GBP: 1 / data.rates.GBP };
-        }
-      } catch (error) {
-        console.error(
-          "Error fetching exchange rates, using fallback rates:",
-          error,
-        );
-      }
-      return FALLBACK_RATES;
-    },
-    staleTime: STALE_TIME,
-    retry: false,
-  });
-
   const stats = useMemo(
     () =>
       new DashboardStats(
@@ -87,7 +60,6 @@ export function useDashboard() {
     stats,
     bankAccounts: bankAccountsQuery.data ?? [],
     isBankAccountsLoading: bankAccountsQuery.isLoading,
-    exchangeRates: exchangeRatesQuery.data ?? FALLBACK_RATES,
     isReportError: reportQuery.isError,
     isLoading:
       (!user && isUserLoading) ||
