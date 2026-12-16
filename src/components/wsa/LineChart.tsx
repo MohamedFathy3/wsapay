@@ -18,7 +18,7 @@ export function LineChart({
   title,
   valueLabel,
   className = "",
-  color = "#3b82f6",
+  color = "#018274",
   activeColor,
 }: LineChartProps) {
   if (!data || data.length === 0) {

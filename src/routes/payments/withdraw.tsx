@@ -46,7 +46,6 @@ const SIDEBAR = {
     { label: "Deposit / Add Funds", hint: "Fund your LNF Pay account", to: "/payments/deposit" },
     { label: "Payment Approvals", hint: "Review and approve payments", to: "/transactions" },
     { label: "Scheduled Payments", hint: "Manage recurring payments", to: "/transactions" },
-    { label: "Payment Templates", hint: "Manage payment templates", to: "/payments/templates" },
   ],
 };
 
@@ -184,7 +183,7 @@ function WithdrawFunds() {
       <div className="max-w-4xl mx-auto">
         {/* ✅ Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white">
             <ArrowUpFromLine className="h-6 w-6" />
           </div>
           <div>
@@ -201,7 +200,7 @@ function WithdrawFunds() {
             <div key={s} className="flex items-center gap-3">
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
-                  step >= s ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-400"
+                  step >= s ? "bg-primary text-white" : "bg-slate-100 text-slate-400"
                 }`}
               >
                 {s}
@@ -229,7 +228,7 @@ function WithdrawFunds() {
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="h-11 w-full rounded-lg bg-slate-50 border border-slate-200 px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="h-11 w-full rounded-lg bg-slate-50 border border-slate-200 px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
                 >
                   {availableCurrencies.length > 0 ? (
                     availableCurrencies.map((b) => (
@@ -263,7 +262,7 @@ function WithdrawFunds() {
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="0.00"
-                    className="h-11 w-full rounded-lg bg-slate-50 border border-slate-200 pl-8 pr-3 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="h-11 w-full rounded-lg bg-slate-50 border border-slate-200 pl-8 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
                     step="0.01"
                     min="0.01"
                     max={maxAmount}
@@ -283,14 +282,14 @@ function WithdrawFunds() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g. Withdrawal request"
-                className="h-11 w-full rounded-lg bg-slate-50 border border-slate-200 px-3 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="h-11 w-full rounded-lg bg-slate-50 border border-slate-200 px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             {/* ✅ Bank Account Info */}
-            <div className="mt-6 rounded-xl bg-blue-50/50 border border-blue-100 p-4">
+            <div className="mt-6 rounded-xl bg-primary/5 border border-primary/20 p-4">
               <div className="flex items-center gap-3">
-                <Building2 className="h-5 w-5 text-blue-600" />
+                <Building2 className="h-5 w-5 text-primary" />
                 <div>
                   <p className="text-sm font-semibold text-slate-800">Bank Account</p>
                   <p className="text-xs text-slate-500">
@@ -303,7 +302,7 @@ function WithdrawFunds() {
             {/* ✅ Important Note */}
             <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-4">
               <div className="flex gap-3">
-                <Info className="h-5 w-5 shrink-0 text-blue-600" />
+                <Info className="h-5 w-5 shrink-0 text-primary" />
                 <div>
                   <p className="text-sm font-semibold text-slate-800">Important Note</p>
                   <ul className="mt-1 space-y-1 text-sm text-slate-500">
@@ -321,7 +320,7 @@ function WithdrawFunds() {
             <button
               onClick={() => setStep(2)}
               disabled={!isFormValid}
-              className="mt-6 w-full bg-blue-600 hover:bg-blue-700 h-12 rounded-lg text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="mt-6 w-full bg-primary hover:bg-primary/90 h-12 rounded-lg text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Continue to Review
             </button>
@@ -370,7 +369,7 @@ function WithdrawFunds() {
               <button
                 onClick={handleSubmit}
                 disabled={isLoading}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 h-12 rounded-lg text-sm font-semibold text-white disabled:opacity-50 transition-colors flex items-center justify-center"
+                className="flex-1 bg-primary hover:bg-primary/90 h-12 rounded-lg text-sm font-semibold text-white disabled:opacity-50 transition-colors flex items-center justify-center"
               >
                 {isLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -388,7 +387,7 @@ function WithdrawFunds() {
         <div className="mt-6 rounded-xl bg-slate-50 border border-slate-200 p-4 text-center">
           <p className="text-sm font-semibold text-slate-800">Need Help?</p>
           <p className="text-xs text-slate-500">Our support team is here to help you.</p>
-          <button className="mt-2 rounded-lg bg-blue-600/10 px-4 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-600/20 transition-colors">
+          <button className="mt-2 rounded-lg bg-primary/10 px-4 py-2 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors">
             Contact Support
           </button>
         </div>

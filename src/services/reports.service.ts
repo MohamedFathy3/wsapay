@@ -1,5 +1,5 @@
 // src/services/reports.service.ts
-import api from "@/lib/api";
+import { BaseService } from "./base.service";
 
 export interface TransferReportResponse {
   data: Array<{
@@ -63,17 +63,15 @@ export interface TransferReportResponse {
   status: number;
 }
 
-class ReportsService {
-  async getTransferReport(page: number = 1, perPage: number = 10): Promise<TransferReportResponse> {
-    try {
-      const response = await api.get<TransferReportResponse>("/user/transfer-report", {
+class ReportsService extends BaseService {
+  protected readonly serviceName = "ReportsService";
+
+  getTransferReport(page: number = 1, perPage: number = 10): Promise<TransferReportResponse> {
+    return this.request("fetching transfer report", (http) =>
+      http.get<TransferReportResponse>("/user/transfer-report", {
         params: { page, per_page: perPage },
-      });
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching transfer report:", error);
-      throw error;
-    }
+      }),
+    );
   }
 }
 

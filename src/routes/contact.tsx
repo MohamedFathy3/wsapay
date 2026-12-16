@@ -21,8 +21,8 @@ const SIDEBAR = {
   title: "SUPPORT",
   items: [
     { label: "Contact Us", to: "/contact" },
-    { label: "Help Center", to: "/contact" },
-    { label: "FAQ", to: "/contact" },
+    { label: "Help Center", to: "/help" },
+    { label: "FAQ", to: "/help", hash: "#faq" },
   ],
 };
 

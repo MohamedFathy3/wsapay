@@ -1,98 +1,86 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// src/services/admin/base.admin.service.ts
-import api from "@/lib/api";
-import { ApiListResponse, ApiResponse } from "@/types/admin";
+// src/services/base.admin.service.ts
+import type { ApiListResponse, ApiResponse } from "@/types/admin";
+import { BaseService, type ListQuery } from "./base.service";
 
-export interface FilterParams {
-  [key: string]: any;
-}
+export type FilterParams = Record<string, unknown>;
 
-export interface PaginationParams {
-  page?: number;
-  perPage?: number;
-  filters?: FilterParams;
-  orderBy?: string;
-  orderByDirection?: "asc" | "desc";
+export interface PaginationParams extends ListQuery {
   delete?: boolean;
 }
 
 /**
- * 🔥 Base Admin Service - يطبق Design Pattern Factory Method
+ * 🔥 Base CRUD Service — Template Method:
+ * أي resource بيورّث منه ويحدد الـ endpoint بس، ويحصل على getAll/getById/create/update/delete.
  */
-export abstract class BaseAdminService<T, CreateDto = any, UpdateDto = any> {
-  protected abstract endpoint: string;
-  protected abstract resourceName: string;
+export abstract class BaseAdminService<
+  T,
+  CreateDto = unknown,
+  UpdateDto = unknown,
+> extends BaseService {
+  protected abstract readonly endpoint: string;
+  protected abstract readonly resourceName: string;
 
-  /**
-   * 📥 جلب كل البيانات مع Pagination و Filtering
-   */
-  async getAll(params: PaginationParams = {}): Promise<ApiListResponse<T>> {
-    const response = await api.post(`/${this.endpoint}/index`, {
-      filters: params.filters || {},
-      orderBy: params.orderBy || "id",
-      orderByDirection: params.orderByDirection || "desc",
-      perPage: params.perPage || 10,
-      paginate: true,
+  protected get serviceName(): string {
+    return this.resourceName;
+  }
+
+  /** 📥 جلب كل البيانات مع Pagination و Filtering */
+  getAll(params: PaginationParams = {}): Promise<ApiListResponse<T>> {
+    const payload = {
+      ...this.buildListPayload(params),
       delete: params.delete || false,
-      ...(params.page && { page: params.page }),
-    });
-    return response.data;
+      paginate: true,
+    };
+    return this.request(`getAll ${this.endpoint}`, (http) =>
+      http.post<ApiListResponse<T>>(`/${this.endpoint}/index`, payload),
+    );
   }
 
-  /**
-   * 📥 جلب عنصر واحد بالـ ID (GET)
-   */
-  async getById(id: number): Promise<ApiResponse<T>> {
-    const response = await api.get(`/${this.endpoint}/${id}`);
-    return response.data;
+  /** 📥 جلب عنصر واحد بالـ ID */
+  getById(id: number): Promise<ApiResponse<T>> {
+    return this.request(`getById ${this.endpoint}`, (http) =>
+      http.get<ApiResponse<T>>(`/${this.endpoint}/${id}`),
+    );
   }
 
-  /**
-   * ➕ إنشاء عنصر جديد (POST)
-   */
-  async create(data: CreateDto): Promise<ApiResponse<T>> {
-    const response = await api.post(`/${this.endpoint}`, data);
-    return response.data;
+  /** ➕ إنشاء عنصر جديد */
+  create(data: CreateDto): Promise<ApiResponse<T>> {
+    return this.request(`create ${this.endpoint}`, (http) =>
+      http.post<ApiResponse<T>>(`/${this.endpoint}`, data),
+    );
   }
 
-  /**
-   * ✏️ تحديث عنصر (PUT)
-   */
-  async update(id: number, data: UpdateDto): Promise<ApiResponse<T>> {
-    const response = await api.put(`/${this.endpoint}/${id}`, data);
-    return response.data;
+  /** ✏️ تحديث عنصر */
+  update(id: number, data: UpdateDto): Promise<ApiResponse<T>> {
+    return this.request(`update ${this.endpoint}`, (http) =>
+      http.put<ApiResponse<T>>(`/${this.endpoint}/${id}`, data),
+    );
   }
 
-  /**
-   * 🗑️ حذف عنصر (POST - Soft Delete)
-   */
-  async delete(id: number): Promise<{ success: boolean; message: string }> {
-    const response = await api.delete(`/${this.endpoint}/delete`, {
-      data: { items: [id] },
-    });
+  /** 🗑️ حذف عنصر */
+  delete(id: number): Promise<{ success: boolean; message: string }> {
+    return this.deleteMany([id]);
+  }
+
+  /** 🗑️ حذف عدة عناصر */
+  async deleteMany(ids: number[]): Promise<{ success: boolean; message: string }> {
+    const data = await this.request<{ status?: number; message?: string }>(
+      `delete ${this.endpoint}`,
+      (http) => http.delete(`/${this.endpoint}/delete`, { data: this.buildDeleteBody(ids) }),
+    );
     return {
-      success: response.data.status === 200,
-      message: response.data.message || `${this.resourceName} deleted successfully`,
+      success: data.status === 200,
+      message: data.message || `${this.resourceName} deleted successfully`,
     };
   }
 
-  /**
-   * 🗑️ حذف عدة عناصر (POST)
-   */
-  async deleteMultiple(ids: number[]): Promise<{ success: boolean; message: string }> {
-    const response = await api.delete(`/${this.endpoint}/delete`, {
-      data: { items: [ids] },
-    });
-    return {
-      success: response.data.status === 200,
-      message: response.data.message || `${this.resourceName}s deleted successfully`,
-    };
+  /** 🔄 تفعيل / إلغاء تفعيل */
+  toggleStatus(id: number, active: boolean): Promise<ApiResponse<T>> {
+    return this.update(id, { active } as unknown as UpdateDto);
   }
 
-  /**
-   * 🔄 تغيير حالة العنصر (تفعيل/إلغاء تفعيل)
-   */
-  async toggleStatus(id: number, active: boolean): Promise<ApiResponse<T>> {
-    return this.update(id, { active } as any);
+  /** كل resource ممكن يغيّر شكل body الحذف لو الـ API عنده مختلف */
+  protected buildDeleteBody(ids: number[]): Record<string, unknown> {
+    return { items: ids };
   }
 }

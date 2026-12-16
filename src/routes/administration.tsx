@@ -51,14 +51,6 @@ const SECTIONS = [
 
 type AdminSection = (typeof SECTIONS)[number]["id"];
 
-const TABS: { id: AdminSection; label: string }[] = [
-  { id: "profile", label: "Company Profile" },
-  { id: "users", label: "Users & Permissions" },
-  { id: "bank-accounts", label: "Bank Accounts" },
-  { id: "security", label: "Security" },
-  { id: "settings", label: "Settings" },
-];
-
 function Administration() {
   const { user, refreshUser, isLoading } = useApp();
   const navigate = useNavigate();
@@ -125,22 +117,6 @@ function Administration() {
             View and manage your company administration.
           </p>
         </div>
-      </div>
-
-      <div className="mt-6 flex gap-6 border-b border-border/40">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => selectSection(tab.id)}
-            className={`-mb-px border-b-2 pb-3 text-sm font-semibold ${
-              selectedSection === tab.id
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
       </div>
 
       {selectedSection === "profile" && <ProfileTab userData={userData} />}

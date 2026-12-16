@@ -1,5 +1,5 @@
 // src/services/country.service.ts
-import api from "@/lib/api";
+import { BaseService } from "./base.service";
 
 export interface Country {
   id: number;
@@ -21,8 +21,9 @@ export interface CountriesResponse {
   status: number;
 }
 
-class CountryService {
+class CountryService extends BaseService {
   private static instance: CountryService;
+  protected readonly serviceName = "CountryService";
   private countriesCache: Country[] | null = null;
 
   static getInstance(): CountryService {
@@ -32,72 +33,48 @@ class CountryService {
     return CountryService.instance;
   }
 
-  /**
-   * 📥 جلب كل الدول
-   */
+  /** 📥 جلب كل الدول (بتتخزن في الـ cache بعد أول مرة) */
   async getAllCountries(): Promise<Country[]> {
-    // استخدام cache
-    if (this.countriesCache) {
-      return this.countriesCache;
-    }
+    if (this.countriesCache) return this.countriesCache;
 
-    try {
-      console.log("📥 Fetching countries...");
-      const response = await api.get<CountriesResponse>("/fetch-countries");
-      console.log("✅ Countries loaded:", response.data.data.length);
-      this.countriesCache = response.data.data || [];
-      return this.countriesCache;
-    } catch (error) {
-      console.error("❌ Error fetching countries:", error);
-      return [];
-    }
+    const response = await this.requestOr<CountriesResponse | null>(
+      "fetching countries",
+      (http) => http.get<CountriesResponse>("/fetch-countries"),
+      null,
+    );
+    // لو الطلب فشل ما نخزّنش [] في الـ cache عشان المحاولة الجاية تجرّب تاني
+    if (!response) return [];
+    this.countriesCache = response.data || [];
+    return this.countriesCache;
   }
 
-  /**
-   * 🔍 البحث عن دولة بالاسم
-   */
+  /** 🔍 البحث عن دولة بالاسم أو الكود */
   async searchCountries(searchTerm: string): Promise<Country[]> {
-    try {
-      const allCountries = await this.getAllCountries();
-      if (!searchTerm.trim()) return allCountries;
-      
-      const query = searchTerm.toLowerCase();
-      return allCountries.filter(
-        (country) =>
-          country.name.toLowerCase().includes(query) ||
-          country.code.toLowerCase().includes(query) ||
-          country.key.includes(query)
-      );
-    } catch (error) {
-      console.error("❌ Error searching countries:", error);
-      return [];
-    }
+    const all = await this.getAllCountries();
+    if (!searchTerm.trim()) return all;
+
+    const query = searchTerm.toLowerCase();
+    return all.filter(
+      (c) =>
+        c.name.toLowerCase().includes(query) ||
+        c.code.toLowerCase().includes(query) ||
+        c.key.includes(query),
+    );
   }
 
-  /**
-   * 🇺🇳 جلب دولة بالـ Code
-   */
+  /** 🇺🇳 جلب دولة بالـ Code */
   async getCountryByCode(code: string): Promise<Country | undefined> {
     const all = await this.getAllCountries();
     return all.find((c) => c.code === code || c.key === code);
   }
 
-  /**
-   * 🇺🇳 جلب دولة بالـ ID
-   */
+  /** 🇺🇳 جلب دولة بالـ ID */
   async getCountryById(id: number): Promise<Country | null> {
-    try {
-      const countries = await this.getAllCountries();
-      return countries.find((c) => c.id === id) || null;
-    } catch (error) {
-      console.error("❌ Error fetching country:", error);
-      return null;
-    }
+    const all = await this.getAllCountries();
+    return all.find((c) => c.id === id) || null;
   }
 
-  /**
-   * 🔄 مسح الـ Cache
-   */
+  /** 🔄 مسح الـ Cache */
   clearCache(): void {
     this.countriesCache = null;
   }

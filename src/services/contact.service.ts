@@ -1,5 +1,5 @@
 // src/services/contact.service.ts
-import api from "@/lib/api";
+import { BaseService } from "./base.service";
 
 export interface ContactFormData {
   name: string;
@@ -8,19 +8,14 @@ export interface ContactFormData {
   message: string;
 }
 
-class ContactService {
-  /**
-   * إرسال رسالة تواصل
-   * POST /api/contact
-   */
-  async sendMessage(data: ContactFormData): Promise<ContactFormData> {
-    try {
-      const response = await api.post("/contact", data);
-      return response.data;
-    } catch (error) {
-      console.error("Error sending contact message:", error);
-      throw error;
-    }
+class ContactService extends BaseService {
+  protected readonly serviceName = "ContactService";
+
+  /** إرسال رسالة تواصل — POST /api/contact */
+  sendMessage(data: ContactFormData): Promise<ContactFormData> {
+    return this.request("sending contact message", (http) =>
+      http.post<ContactFormData>("/contact", data),
+    );
   }
 }
 

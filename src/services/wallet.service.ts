@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 // src/services/wallet.service.ts
-import api from "@/lib/api";
+import { BaseService } from "./base.service";
+import { partnerService, type Partner } from "./partner.service";
 
 export interface WithdrawRequest {
   amount: number;
@@ -18,73 +18,45 @@ export interface TransferRequest {
 export interface WalletResponse {
   result: string;
   message: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any;
   status: number;
 }
 
-class WalletService {
-  /**
-   * 💰 سحب أموال
-   */
-  async withdraw(data: WithdrawRequest): Promise<WalletResponse> {
-    try {
-      console.log("📤 Withdraw request:", data);
-      const response = await api.post<WalletResponse>("/wallet/withdraw", data);
-      return response.data;
-    } catch (error: any) {
-      console.error("❌ Withdraw error:", error);
-      throw error;
-    }
+/** رد التحويل: الـ API بيرجّع status نصي ("approved") أو error لما التحويل يفشل */
+export interface TransferResponse {
+  status?: string | number;
+  result?: string;
+  message?: string;
+  error?: string;
+  data?: unknown;
+}
+
+class WalletService extends BaseService {
+  protected readonly serviceName = "WalletService";
+
+  /** 💰 سحب أموال */
+  withdraw(data: WithdrawRequest): Promise<WalletResponse> {
+    return this.request("withdraw", (http) => http.post<WalletResponse>("/wallet/withdraw", data));
   }
 
-  /**
-   * 🔄 تحويل أموال لشريك
-   */
-  async transfer(data: TransferRequest): Promise<WalletResponse> {
-    try {
-      console.log("📤 Transfer request:", data);
-      const response = await api.post<WalletResponse>("/wallet/transfer", data);
-      return response.data;
-    } catch (error: any) {
-      console.error("❌ Transfer error:", error);
-      throw error;
-    }
+  /** 🔄 تحويل أموال لشريك */
+  transfer(data: TransferRequest): Promise<TransferResponse> {
+    return this.request("transfer", (http) => http.post<TransferResponse>("/wallet/transfer", data));
   }
 
-  /**
-   * 📥 جلب المفضلة (الشركاء المفضلين)
-   */
-  async getFavorites(): Promise<any[]> {
-    try {
-      const response = await api.get("/user/members/favorites");
-      return response.data.data || [];
-    } catch (error) {
-      console.error("❌ Error fetching favorites:", error);
-      return [];
-    }
+  /** 📥 المفضلة — بتتجاب من partnerService (مصدر واحد للـ endpoint ده) */
+  getFavorites(): Promise<Partner[]> {
+    return partnerService.getFavorites();
   }
 
-  /**
-   * 📥 جلب كل الشركاء
-   */
-  async getAllMembers(page: number = 1, name: string = ""): Promise<any> {
-    try {
-      const response = await api.post("/user/members", {
-        filters: {
-          ...(name && { name }),
-        },
-        orderBy: "id",
-        orderByDirection: "desc",
-        perPage: 20,
-        paginate: 1,
-        page,
-      });
-      console.log("📦 Fetched members data:", response);
-      return response.data;
-    } catch (error) {
-      console.error("❌ Error fetching members:", error);
-      throw error;
-    }
+  /** 📥 كل الشركاء (للبحث بالاسم في صفحة الإرسال) */
+  getAllMembers(page: number = 1, name: string = "") {
+    return partnerService.getAllMembers({
+      filters: name ? { name } : {},
+      perPage: 20,
+      page,
+    });
   }
 }
 

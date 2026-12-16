@@ -446,9 +446,9 @@ function ReportsPage() {
             </p>
             <p className="text-xs text-muted-foreground">Debits from wallet</p>
           </div>
-          <div className="surface-card p-5 border-l-4 border-blue-500">
+          <div className="surface-card p-5 border-l-4 border-primary">
             <p className="text-sm text-muted-foreground">Net Balance Change</p>
-            <p className="text-2xl font-bold text-blue-600">
+            <p className="text-2xl font-bold text-primary">
               ${(filteredStats.totalDeposits - filteredStats.totalWithdrawals).toLocaleString()}
             </p>
             <p className="text-xs text-muted-foreground">Income - Expense</p>
@@ -473,8 +473,8 @@ function ReportsPage() {
               data={chartFilteredData.amount}
               title="Daily Amounts (USD)"
               valueLabel="$"
-              color="#3b82f6"
-              activeColor="#1d4ed8"
+              color="#018274"
+              activeColor="#0b5f55"
             />
 
             {/* 📈 خط عدد المعاملات — لون مختلف عشان يتميز عن شارت المبالغ */}

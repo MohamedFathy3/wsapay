@@ -76,12 +76,21 @@ export function AppShell({
     navigate({ to: "/" });
   };
 
+  const isItemMatch = (item: { to: string; hash?: string }) =>
+    pathname === item.to &&
+    (item.hash
+      ? hash === item.hash ||
+        hash === item.hash.replace(/^#/, "") ||
+        (!hash && (item.hash === "#profile" || item.hash === sidebar?.items[0]?.hash))
+      : true);
+  const activeLabel = sidebar?.items.find(isItemMatch)?.label;
+
   return (
     <div className="flex min-h-screen flex-col bg-secondary/50">
       <header className="brand-panel sticky top-0 z-30">
         <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-8 px-6">
           <Link to="/dashboard">
-            <span className="text-xl font-bold tracking-tight text-white">LNF Pay</span>
+            <img src="/lnf-pay-logo-white.png" alt="LNF Pay" className="h-8 w-auto object-contain" />
           </Link>
           <nav className="hidden items-center gap-1 lg:flex">
             {NAV.map((item) => {
@@ -196,13 +205,7 @@ export function AppShell({
             </p>
             <nav className="mt-4 space-y-1">
               {sidebar.items.map((item) => {
-                const active =
-                  pathname === item.to &&
-                  (item.hash
-                    ? hash === item.hash ||
-                      hash === item.hash.replace(/^#/, "") ||
-                      (!hash && item.hash === "#profile")
-                    : true);
+                const active = item.label === activeLabel;
                 return (
                   <Link
                     key={item.label}
@@ -244,7 +247,7 @@ export function AppShell({
 
       <footer className="brand-panel">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-8 gap-y-3 px-6 py-6 text-sm text-white/70">
-          <span className="font-bold text-white">LNF Pay</span>
+          <img src="/lnf-pay-logo-white.png" alt="LNF Pay" className="h-6 w-auto object-contain" />
 
           <Link to="/about" className="hover:text-white transition-colors">
             About LNF Pay

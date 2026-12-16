@@ -51,7 +51,6 @@ const SIDEBAR = {
     { label: "Deposit / Add Funds", hint: "Fund your LNF Pay account", to: "/payments/deposit" },
     { label: "Payment Approvals", hint: "Review and approve payments", to: "/transactions" },
     { label: "Scheduled Payments", hint: "Manage recurring payments", to: "/transactions" },
-    { label: "Payment Templates", hint: "Manage payment templates", to: "/payments/templates" },
   ],
 };
 
@@ -472,7 +471,7 @@ function DepositFunds() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               {importantNotes.map((note) => (
                 <li key={note} className="flex gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   {note}
                 </li>
               ))}

@@ -1,6 +1,6 @@
 // src/services/settingsaccount.service.ts
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import api from "@/lib/api";
+import { BaseAdminService } from "./base.admin.service";
+import type { BankAccount } from "./setting.service";
 
 // ✅ تعريف الـ Type الجديد (حساب واحد بدل 3)
 export interface BankAccountPayload {
@@ -18,41 +18,28 @@ export interface BankAccountPayload {
   beneficiary_account_number?: string;
 }
 
-class SettingService {
-  // ✅ 1. إنشاء حساب بنكي جديد (POST /api/bank-account)
-  async createBankAccount(data: BankAccountPayload): Promise<any> {
-    try {
-      const response = await api.post("/bank-account", data);
-      return response.data;
-    } catch (error) {
-      console.error("Error creating bank account:", error);
-      throw error;
-    }
+class BankAccountService extends BaseAdminService<BankAccount, BankAccountPayload, BankAccountPayload> {
+  protected readonly endpoint = "bank-account";
+  protected readonly resourceName = "Bank account";
+
+  /** ✅ إنشاء حساب بنكي جديد — POST /api/bank-account */
+  createBankAccount(data: BankAccountPayload) {
+    return this.create(data);
   }
 
-  // ✅ 2. تحديث حساب بنكي موجود (PUT /api/setting/{id})
-  async updateBankAccount(id: number, data: BankAccountPayload): Promise<any> {
-    try {
-      const response = await api.put(`/bank-account/${id}`, data);
-      return response.data;
-    } catch (error) {
-      console.error("Error updating bank account:", error);
-      throw error;
-    }
+  /** ✅ تحديث حساب بنكي — PUT /api/bank-account/{id} */
+  updateBankAccount(id: number, data: BankAccountPayload) {
+    return this.update(id, data);
   }
 
-  // ✅ 3. حذف حسابات بنكية (DELETE /api/setting/delete)
-  async deleteBankAccounts(ids: number[]): Promise<any> {
-    try {
-      const response = await api.delete("/bank-account/delete", {
-        data: { ids: ids },
-      });
-      return response.data;
-    } catch (error) {
-      console.error("Error deleting bank accounts:", error);
-      throw error;
-    }
+  /** ✅ حذف حسابات بنكية — DELETE /api/bank-account/delete */
+  deleteBankAccounts(ids: number[]) {
+    return this.request("deleting bank accounts", (http) =>
+      http.delete("/bank-account/delete", { data: { ids } }),
+    );
   }
 }
 
-export const settingService = new SettingService();
+/** الاسم القديم محفوظ عشان الـ imports الحالية تفضل شغالة */
+export const settingService = new BankAccountService();
+export const bankAccountService = settingService;

@@ -1,5 +1,5 @@
 // src/services/setting.service.ts
-import api from "@/lib/api";
+import { BaseService } from "./base.service";
 
 export interface BankAccount {
   id: number;
@@ -27,33 +27,23 @@ export interface SettingsResponse {
   status: number;
 }
 
-class SettingService {
-  /**
-   * 📥 جلب الحسابات البنكية
-   */
+class SettingService extends BaseService {
+  protected readonly serviceName = "SettingService";
+
+  /** 📥 جلب الحسابات البنكية */
   async getBankAccounts(): Promise<BankAccount[]> {
-    try {
-      console.log("📥 Fetching bank accounts...");
-      const response = await api.get<SettingsResponse>("/setting-public");
-      console.log("✅ Bank accounts loaded:", response.data.data.length);
-      return response.data.data || [];
-    } catch (error) {
-      console.error("❌ Error fetching bank accounts:", error);
-      return [];
-    }
+    const response = await this.requestOr<SettingsResponse | null>(
+      "fetching bank accounts",
+      (http) => http.get<SettingsResponse>("/setting-public"),
+      null,
+    );
+    return response?.data ?? [];
   }
 
-  /**
-   * 🔍 جلب حساب بنكي بالـ ID
-   */
+  /** 🔍 جلب حساب بنكي بالـ ID */
   async getBankAccountById(id: number): Promise<BankAccount | null> {
-    try {
-      const accounts = await this.getBankAccounts();
-      return accounts.find((a) => a.id === id) || null;
-    } catch (error) {
-      console.error("❌ Error fetching bank account:", error);
-      return null;
-    }
+    const accounts = await this.getBankAccounts();
+    return accounts.find((a) => a.id === id) || null;
   }
 }
 

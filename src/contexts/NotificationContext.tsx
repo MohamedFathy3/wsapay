@@ -9,15 +9,15 @@ import React, {
   useCallback,
   useRef,
 } from "react";
-import { notificationService, Notification } from "@/services/Notification.service";
+import { notificationService, Notification } from "@/services/notification.service";
 import { useApp } from "@/contexts/AppContext";
 
 interface NotificationContextType {
   notifications: Notification[];
   unreadCount: number;
   isLoading: boolean;
-  fetchNotifications: () => Promise<void>;
-  fetchUnreadCount: () => Promise<void>;
+  fetchNotifications: () => Promise<Notification[] | undefined>;
+  fetchUnreadCount: () => Promise<number | undefined>;
   markAsRead: (id: number) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   addNotification: (notification: Notification) => void;

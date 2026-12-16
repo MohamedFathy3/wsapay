@@ -1,5 +1,5 @@
 // src/services/profile.service.ts
-import api from "@/lib/api";
+import { BaseService } from "./base.service";
 
 export interface UpdateProfileData {
   name?: string;
@@ -27,53 +27,37 @@ export interface UpdatePasswordData {
   password_confirmation: string;
 }
 
-class ProfileService {
+class ProfileService extends BaseService {
+  protected readonly serviceName = "ProfileService";
+
   /**
-   * تحديث بيانات البروفايل
-   * PUT /api/profile/update
-   * ملاحظة: نستخدم FormData عشان نقدر نرفع الصور
+   * تحديث بيانات البروفايل — POST /api/profile/update
+   * بنستخدم FormData عشان نقدر نرفع اللوجو.
    */
-  async updateProfile(data: UpdateProfileData): Promise<UpdateProfileData> {
-    try {
-      // ✅ تحويل البيانات إلى FormData
-      const formData = new FormData();
-
-      // إضافة كل الحقول اللي مش فارغة
-      Object.entries(data).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== "") {
-          if (key === "logo" && value instanceof File) {
-            formData.append(key, value);
-          } else {
-            formData.append(key, String(value));
-          }
-        }
-      });
-
-      // ✅ إرسال الطلب باستخدام FormData
-      const response = await api.post("/profile/update", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      return response.data;
-    } catch (error) {
-      console.error("Error updating profile:", error);
-      throw error;
-    }
+  updateProfile(data: UpdateProfileData): Promise<UpdateProfileData> {
+    const formData = this.toFormData(data);
+    return this.request("updating profile", (http) =>
+      http.post<UpdateProfileData>("/profile/update", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      }),
+    );
   }
 
-  /**
-   * تغيير  المرور
-   * POST /apكلمةi/profile/update-password
-   */
-  async updatePassword(data: UpdatePasswordData): Promise<UpdatePasswordData> {
-    try {
-      const response = await api.post("/profile/update-password", data);
-      return response.data;
-    } catch (error) {
-      console.error("Error updating password:", error);
-      throw error;
-    }
+  /** تغيير كلمة المرور — POST /api/profile/update-password */
+  updatePassword(data: UpdatePasswordData): Promise<UpdatePasswordData> {
+    return this.request("updating password", (http) =>
+      http.post<UpdatePasswordData>("/profile/update-password", data),
+    );
+  }
+
+  /** بيحوّل الـ object لـ FormData ويتجاهل القيم الفاضية */
+  private toFormData(data: UpdateProfileData): FormData {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (value === undefined || value === null || value === "") return;
+      formData.append(key, key === "logo" && value instanceof File ? value : String(value));
+    });
+    return formData;
   }
 }
 

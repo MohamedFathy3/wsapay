@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { AppShell } from "@/components/wsa/AppShell";
-import { StatusPill } from "../dashboard";
+import { StatusPill } from "@/components/wsa/StatusPill";
 import { useApp } from "@/contexts/AppContext";
 import { importantNotes } from "@/lib/wsa-data";
 import { settingService, BankAccount } from "@/services/setting.service";

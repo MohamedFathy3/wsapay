@@ -1,5 +1,5 @@
 // src/services/partner.service.ts
-import api from "@/lib/api";
+import { BaseService, type ServiceResult } from "./base.service";
 
 export interface Partner {
   id: number;
@@ -79,96 +79,46 @@ export interface MemberFilters {
   page?: number;
 }
 
-class PartnerService {
-  /**
-   * 📥 جلب كل الشركاء (Members) - باستخدام POST مع filters
-   */
-  async getAllMembers(filters: MemberFilters = {}): Promise<PartnersResponse> {
-    try {
-      const payload = {
-        filters: filters.filters || {},
-        orderBy: filters.orderBy || "id",
-        orderByDirection: filters.orderByDirection || "desc",
-        perPage: filters.perPage || 10,
-        paginate: filters.paginate !== undefined ? filters.paginate : 1,
-        ...(filters.page && { page: filters.page }),
-      };
+class PartnerService extends BaseService {
+  protected readonly serviceName = "PartnerService";
 
-      console.log("📥 Fetching members with filters:", payload);
-
-      const response = await api.post<PartnersResponse>("/user/members", payload);
-      return response.data;
-    } catch (error) {
-      console.error("❌ Error fetching members:", error);
-      throw error;
-    }
+  /** 📥 جلب كل الشركاء (Members) — POST مع filters */
+  getAllMembers(filters: MemberFilters = {}): Promise<PartnersResponse> {
+    return this.postList<PartnersResponse>("fetching members", "/user/members", filters);
   }
 
-  /**
-   * 📥 جلب شركاء المفضلة
-   */
+  /** 📥 جلب شركاء المفضلة */
   async getFavorites(): Promise<Partner[]> {
-    try {
-      console.log("📥 Fetching favorites...");
-      const response = await api.get<FavoritesResponse>("/user/members/favorites");
-      console.log("✅ Favorites response:", response.data);
-      return response.data.data || [];
-    } catch (error) {
-      console.error("❌ Error fetching favorites:", error);
-      return [];
-    }
+    const response = await this.requestOr<FavoritesResponse | null>(
+      "fetching favorites",
+      (http) => http.get<FavoritesResponse>("/user/members/favorites"),
+      null,
+    );
+    return response?.data ?? [];
   }
 
-  /**
-   * ➕ إضافة شريك للمفضلة
-   */
-  async addFavorite(userId: number): Promise<{ success: boolean; message: string }> {
-    try {
-      const response = await api.post("/user/members/favorite", { user_id: userId });
-      return {
-        success: true,
-        message: response.data.message || "Partner added to favorites",
-      };
-    } catch (error: any) {
-      console.error("❌ Error adding favorite:", error);
-      return {
-        success: false,
-        message: error.response?.data?.message || "Failed to add favorite",
-      };
-    }
+  /** ➕ إضافة شريك للمفضلة */
+  addFavorite(userId: number): Promise<ServiceResult> {
+    return this.toResult(
+      "adding favorite",
+      (http) => http.post("/user/members/favorite", { user_id: userId }),
+      { success: "Partner added to favorites", failure: "Failed to add favorite" },
+    );
   }
 
-  /**
-   * ❌ إزالة شريك من المفضلة
-   */
-  async removeFavorite(userId: number): Promise<{ success: boolean; message: string }> {
-    try {
-      const response = await api.delete("/user/members/favorite", {
-        data: { user_id: userId },
-      });
-      return {
-        success: true,
-        message: response.data.message || "Partner removed from favorites",
-      };
-    } catch (error: any) {
-      console.error("❌ Error removing favorite:", error);
-      return {
-        success: false,
-        message: error.response?.data?.message || "Failed to remove favorite",
-      };
-    }
+  /** ❌ إزالة شريك من المفضلة */
+  removeFavorite(userId: number): Promise<ServiceResult> {
+    return this.toResult(
+      "removing favorite",
+      (http) => http.delete("/user/members/favorite", { data: { user_id: userId } }),
+      { success: "Partner removed from favorites", failure: "Failed to remove favorite" },
+    );
   }
 
-  /**
-   * 🔍 التحقق إذا كان الشريك في المفضلة
-   */
+  /** 🔍 هل الشريك في المفضلة؟ */
   async isFavorite(userId: number): Promise<boolean> {
-    try {
-      const favorites = await this.getFavorites();
-      return favorites.some((fav) => fav.id === userId);
-    } catch (error) {
-      return false;
-    }
+    const favorites = await this.getFavorites();
+    return favorites.some((fav) => fav.id === userId);
   }
 }
 
