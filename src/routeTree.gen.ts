@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdministrationRouteImport } from './routes/administration'
+import { Route as BankInstructionsRouteImport } from './routes/bank-instructions'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as HelpRouteImport } from './routes/help'
@@ -49,6 +50,11 @@ const AboutRoute = AboutRouteImport.update({
 const AdministrationRoute = AdministrationRouteImport.update({
   id: '/administration',
   path: '/administration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BankInstructionsRoute = BankInstructionsRouteImport.update({
+  id: '/bank-instructions',
+  path: '/bank-instructions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/administration': typeof AdministrationRoute
+  '/bank-instructions': typeof BankInstructionsRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/administration': typeof AdministrationRoute
+  '/bank-instructions': typeof BankInstructionsRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
@@ -227,6 +235,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/administration': typeof AdministrationRoute
+  '/bank-instructions': typeof BankInstructionsRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/administration'
+    | '/bank-instructions'
     | '/contact'
     | '/dashboard'
     | '/help'
@@ -285,6 +295,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/administration'
+    | '/bank-instructions'
     | '/contact'
     | '/dashboard'
     | '/help'
@@ -312,6 +323,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/administration'
+    | '/bank-instructions'
     | '/contact'
     | '/dashboard'
     | '/help'
@@ -341,6 +353,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdministrationRoute: typeof AdministrationRoute
+  BankInstructionsRoute: typeof BankInstructionsRoute
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
   HelpRoute: typeof HelpRoute
@@ -376,6 +389,13 @@ declare module '@tanstack/react-router' {
       path: '/administration'
       fullPath: '/administration'
       preLoaderRoute: typeof AdministrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bank-instructions': {
+      id: '/bank-instructions'
+      path: '/bank-instructions'
+      fullPath: '/bank-instructions'
+      preLoaderRoute: typeof BankInstructionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -587,6 +607,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdministrationRoute: AdministrationRoute,
+  BankInstructionsRoute: BankInstructionsRoute,
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
   HelpRoute: HelpRoute,

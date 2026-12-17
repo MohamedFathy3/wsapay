@@ -6,96 +6,135 @@ import { toast } from "sonner";
 import { useApp } from "@/contexts/AppContext";
 import { walletService } from "@/services/wallet.service";
 import { extractApiError } from "@/lib/api-error";
-import { PayablePartner } from "@/models/payable-partner.model";
-import { PaymentDraft } from "@/models/payment-draft.model";
+import {
+  InvoiceLine,
+  PaymentBatch,
+  type InvoiceInput,
+} from "@/models/payment-batch.model";
+import type { PayablePartner } from "@/models/payable-partner.model";
 import { usePayablePartners } from "./usePayablePartners";
+
+export type PaymentStep = "form" | "review" | "receipt";
+
+export const emptyInvoice = (): InvoiceInput => ({
+  number: "",
+  paying: "",
+  shipment: "",
+  notes: "",
+});
+
+export interface Receipt {
+  /** رقم العملية لو الـ API رجّعه */
+  reference: string | null;
+  paidAt: Date;
+  partner: PayablePartner;
+  currency: string;
+  batch: PaymentBatch;
+  balanceAfter: number;
+}
 
 interface Options {
   partnerId: number | undefined;
-  partnerName: string | undefined;
 }
 
-/**
- * 🪝 منطق صفحة Send Payment: اختيار الشريك (يدوي أو من الرابط)، مسودة الدفعة،
- * الخطوات، والإرسال.
- */
-export function useSendPayment({ partnerId, partnerName }: Options) {
+/** 🪝 صفحة Make a payment: الشريك، العملة، الفواتير، المراجعة، التأكيد والإيصال */
+export function useSendPayment({ partnerId }: Options) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user } = useApp();
+  const { user, refreshUser } = useApp();
+  const { favorites } = usePayablePartners("");
 
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<PaymentStep>("form");
+  const [chosenId, setChosenId] = useState<number | null>(null);
+  const [currencyChoice, setCurrencyChoice] = useState<string | null>(null);
+  const [invoice, setInvoice] = useState<InvoiceInput>(emptyInvoice());
+  const [batch, setBatch] = useState(new PaymentBatch());
+  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [manualPartner, setManualPartner] = useState<PayablePartner | null>(
-    null,
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+
+  const partnerIdValue = chosenId ?? partnerId ?? null;
+  const partner = favorites.find((p) => p.id === partnerIdValue) ?? null;
+
+  const balances = useMemo(
+    () => (user?.balances ?? []).filter((b) => parseFloat(b.balance) > 0),
+    [user?.balances],
   );
-  const [linkDismissed, setLinkDismissed] = useState(false);
-  const [currencyChoice, setCurrencyChoice] = useState("USD");
-  const [amount, setAmount] = useState("");
-  const [reference, setReference] = useState("");
-
-  const { partners, favorites, isSearching, isFavorite } =
-    usePayablePartners(searchTerm);
-
-  // ✅ الشريك القادم من رابط "Transfer": نعرض اسمه فورًا، وأول ما نلاقيه في القوائم نستبدله ببياناته الكاملة
-  const linkedPartner = useMemo(() => {
-    if (!partnerId || linkDismissed) return null;
-    return (
-      [...partners, ...favorites].find((p) => p.id === partnerId) ??
-      PayablePartner.stub(partnerId, partnerName)
-    );
-  }, [partnerId, partnerName, linkDismissed, partners, favorites]);
-
-  const selectedPartner = manualPartner ?? linkedPartner;
-  const isPrefilled = !manualPartner && !!linkedPartner;
-
-  // ✅ العملات المتاحة من رصيد المستخدم، ولو العملة المختارة مش متاحة نختار أول متاحة
-  const availableCurrencies = PaymentDraft.availableCurrencies(user?.balances);
-  const currency = availableCurrencies.some(
-    (b) => b.currency === currencyChoice,
-  )
-    ? currencyChoice
-    : (availableCurrencies[0]?.currency ?? currencyChoice);
-  const selectedBalance =
-    availableCurrencies.find((b) => b.currency === currency) ?? null;
-
-  const draft = new PaymentDraft(
-    selectedPartner?.id ?? null,
-    currency,
-    amount,
-    reference,
+  const currency =
+    balances.find((b) => b.currency === currencyChoice)?.currency ??
+    balances[0]?.currency ??
+    "";
+  const balance = parseFloat(
+    balances.find((b) => b.currency === currency)?.balance ?? "0",
   );
 
-  const selectPartner = (partner: PayablePartner) => {
-    setManualPartner(partner);
-    setSearchTerm("");
+  const setPartner = (id: number | null) => setChosenId(id);
+
+  // تغيير العملة بيفضي قايمة الفواتير (الفواتير بعملة واحدة)
+  const setCurrency = (value: string) => {
+    if (value !== currency) setBatch(new PaymentBatch());
+    setCurrencyChoice(value);
   };
 
-  const clearPartner = () => {
-    setManualPartner(null);
-    setLinkDismissed(true);
-    // بنمسح الـ partnerId من الرابط عشان الرفريش ما يعبيهوش تاني
-    navigate({ to: "/payments/send", search: {}, replace: true });
+  const updateInvoice = (patch: Partial<InvoiceInput>) => {
+    setFormError(null);
+    setInvoice((prev) => ({ ...prev, ...patch }));
   };
 
-  const submit = async () => {
-    if (!draft.isValid || draft.partnerId === null) return;
+  const addInvoice = () => {
+    const { batch: next, result } = batch.add(new InvoiceLine(invoice));
+    if (!result.ok) {
+      setFormError(result.error ?? "Check the invoice details.");
+      return;
+    }
+    setBatch(next);
+    setInvoice(emptyInvoice());
+    setFormError(null);
+  };
+
+  const removeInvoice = (number: string) => setBatch((b) => b.remove(number));
+
+  const balanceAfter = batch.balanceAfterCents(balance) / 100;
+  const canReview = !!partner && !!currency && batch.hasEnoughBalance(balance);
+
+  const goToReview = () => {
+    if (canReview) setStep("review");
+  };
+
+  const reset = () => {
+    setStep("form");
+    setBatch(new PaymentBatch());
+    setInvoice(emptyInvoice());
+    setReceipt(null);
+    setFormError(null);
+  };
+
+  const confirm = async () => {
+    if (!canReview || !partner || isSubmitting) return; // منع الضغط المزدوج
     setIsSubmitting(true);
     try {
       const result = await walletService.transfer({
-        to_user_id: draft.partnerId,
-        amount: draft.amount,
-        currency: draft.currency,
-        description: draft.reference,
+        to_user_id: partner.id,
+        amount: batch.total,
+        currency,
+        description: batch.description,
       });
 
       if (result.status === "approved") {
-        toast.success("Payment sent successfully! 🎉");
-        // الأرصدة والمعاملات اتغيرت
+        const data = (result.data ?? {}) as { id?: number };
+        setReceipt({
+          reference: data.id ? `PAY-${data.id}` : null,
+          paidAt: new Date(),
+          partner,
+          currency,
+          batch,
+          balanceAfter,
+        });
+        setStep("receipt");
+        toast.success("Payment sent");
+        queryClient.invalidateQueries({ queryKey: ["ledger"] });
         queryClient.invalidateQueries({ queryKey: ["transactions"] });
-        queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-        navigate({ to: "/payments" });
+        void refreshUser().catch(() => undefined);
       } else {
         toast.error(result.error || result.message || "Payment failed");
       }
@@ -106,33 +145,33 @@ export function useSendPayment({ partnerId, partnerName }: Options) {
     }
   };
 
+  const cancel = () => navigate({ to: "/dashboard" });
+
   return {
     step,
-    goToStep: setStep,
-    // partner
-    searchTerm,
-    setSearchTerm,
-    partners,
+    setStep,
     favorites,
-    isFavorite,
-    isSearching,
-    selectedPartner,
-    isPrefilled,
-    selectPartner,
-    clearPartner,
-    // form
+    partner,
+    partnerId: partnerIdValue,
+    setPartner,
+    balances,
     currency,
-    setCurrency: setCurrencyChoice,
-    availableCurrencies,
-    selectedBalance,
-    amount,
-    setAmount,
-    reference,
-    setReference,
-    draft,
-    // submit
+    setCurrency,
+    balance,
+    invoice,
+    updateInvoice,
+    addInvoice,
+    removeInvoice,
+    formError,
+    batch,
+    balanceAfter,
+    canReview,
+    goToReview,
+    confirm,
     isSubmitting,
-    submit,
+    receipt,
+    reset,
+    cancel,
   };
 }
 

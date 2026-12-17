@@ -15,7 +15,10 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useMemo } from "react";
 import { AppShell } from "@/components/wsa/AppShell";
-import { reportsService, TransferReportResponse } from "@/services/reports.service";
+import {
+  reportsService,
+  TransferReportResponse,
+} from "@/services/reports.service";
 import {
   format,
   parseISO,
@@ -33,7 +36,10 @@ export const Route = createFileRoute("/reports")({
   head: () => ({
     meta: [
       { title: "Reports & Statements — LNF Pay" },
-      { name: "description", content: "View your detailed transaction reports and statements." },
+      {
+        name: "description",
+        content: "View your detailed transaction reports and statements.",
+      },
     ],
   }),
   component: ReportsPage,
@@ -52,7 +58,10 @@ const TRANSACTION_TYPES = ["All", "add", "withdraw", "transfer", "deposit"];
 const STATUS_TYPES = ["All", "pending", "approved", "rejected"];
 
 // ✅ لون واحد ثابت لكل status، مستخدم في البادج وفي بوردر الصف مع بعض
-const STATUS_COLORS: Record<string, { badge: string; border: string; dot: string }> = {
+const STATUS_COLORS: Record<
+  string,
+  { badge: string; border: string; dot: string }
+> = {
   pending: {
     badge: "bg-amber-100 text-amber-700 border-amber-200",
     border: "border-l-amber-400",
@@ -89,16 +98,28 @@ const getTransactionLabel = (type: string) => {
 // ✅ دالة لتحديد أيقونة ولون نوع المعاملة
 const getTransactionMeta = (type: string) => {
   if (type === "deposit" || type === "add") {
-    return { icon: ArrowDown, color: "text-emerald-600", bg: "bg-emerald-100", sign: "+" };
+    return {
+      icon: ArrowDown,
+      color: "text-emerald-600",
+      bg: "bg-emerald-100",
+      sign: "+",
+    };
   }
-  return { icon: ArrowUp, color: "text-rose-600", bg: "bg-rose-100", sign: "-" };
+  return {
+    icon: ArrowUp,
+    color: "text-rose-600",
+    bg: "bg-rose-100",
+    sign: "-",
+  };
 };
 
 // ✅ دالة لعرض حالة المعاملة — كل status ليه لونه الخاص من STATUS_COLORS
 const StatusBadge = ({ status }: { status: string }) => {
   const styles = STATUS_COLORS[status]?.badge || DEFAULT_STATUS_COLOR.badge;
   return (
-    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${styles}`}>
+    <span
+      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${styles}`}
+    >
       {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
   );
@@ -189,14 +210,24 @@ function ReportsPage() {
 
   // ✅ إحصائيات الفلترة
   const filteredStats = useMemo(() => {
-    const totalAmount = filteredData.reduce((sum, t) => sum + parseFloat(t.amount), 0);
-    const deposits = filteredData.filter((t) => t.type === "deposit" || t.type === "add");
-    const withdrawals = filteredData.filter((t) => t.type === "withdraw" || t.type === "transfer");
+    const totalAmount = filteredData.reduce(
+      (sum, t) => sum + parseFloat(t.amount),
+      0,
+    );
+    const deposits = filteredData.filter(
+      (t) => t.type === "deposit" || t.type === "add",
+    );
+    const withdrawals = filteredData.filter(
+      (t) => t.type === "withdraw" || t.type === "transfer",
+    );
     return {
       totalAmount,
       totalTransactions: filteredData.length,
       totalDeposits: deposits.reduce((sum, t) => sum + parseFloat(t.amount), 0),
-      totalWithdrawals: withdrawals.reduce((sum, t) => sum + parseFloat(t.amount), 0),
+      totalWithdrawals: withdrawals.reduce(
+        (sum, t) => sum + parseFloat(t.amount),
+        0,
+      ),
     };
   }, [filteredData]);
 
@@ -241,7 +272,9 @@ function ReportsPage() {
         fromDate = subYears(today, 1);
         break;
       case "custom":
-        fromDate = filters.dateFrom ? new Date(filters.dateFrom) : subMonths(today, 1);
+        fromDate = filters.dateFrom
+          ? new Date(filters.dateFrom)
+          : subMonths(today, 1);
         toDate = filters.dateTo ? new Date(filters.dateTo) : today;
         break;
       default:
@@ -254,8 +287,14 @@ function ReportsPage() {
     });
 
     return {
-      amount: filteredDaily.map((d) => ({ date: d.date, value: d.total_amount })),
-      count: filteredDaily.map((d) => ({ date: d.date, value: d.transactions })),
+      amount: filteredDaily.map((d) => ({
+        date: d.date,
+        value: d.total_amount,
+      })),
+      count: filteredDaily.map((d) => ({
+        date: d.date,
+        value: d.transactions,
+      })),
     };
   }, [report, filters.period, filters.dateFrom, filters.dateTo]);
 
@@ -269,7 +308,8 @@ function ReportsPage() {
           <div>
             <h1 className="text-3xl font-bold">Transaction Reports</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Advanced filtering, sorting, and detailed analysis of all transactions.
+              Advanced filtering, sorting, and detailed analysis of all
+              transactions.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -293,11 +333,15 @@ function ReportsPage() {
           <div className="flex flex-wrap items-end gap-4">
             {/* Date Period */}
             <div className="flex-1 min-w-[150px]">
-              <label className="text-xs font-semibold text-muted-foreground">Period</label>
+              <label className="text-xs font-semibold text-muted-foreground">
+                Period
+              </label>
               <select
                 value={filters.period}
-                onChange={(e) => setFilters({ ...filters, period: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                onChange={(e) =>
+                  setFilters({ ...filters, period: e.target.value })
+                }
+                className="mt-1 w-full calm-input px-3 py-2 text-sm "
               >
                 <option value="today">Today</option>
                 <option value="yesterday">Yesterday</option>
@@ -312,21 +356,29 @@ function ReportsPage() {
             {filters.period === "custom" && (
               <>
                 <div className="flex-1 min-w-[150px]">
-                  <label className="text-xs font-semibold text-muted-foreground">From</label>
+                  <label className="text-xs font-semibold text-muted-foreground">
+                    From
+                  </label>
                   <input
                     type="date"
                     value={filters.dateFrom}
-                    onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                    onChange={(e) =>
+                      setFilters({ ...filters, dateFrom: e.target.value })
+                    }
+                    className="mt-1 w-full calm-input px-3 py-2 text-sm "
                   />
                 </div>
                 <div className="flex-1 min-w-[150px]">
-                  <label className="text-xs font-semibold text-muted-foreground">To</label>
+                  <label className="text-xs font-semibold text-muted-foreground">
+                    To
+                  </label>
                   <input
                     type="date"
                     value={filters.dateTo}
-                    onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                    onChange={(e) =>
+                      setFilters({ ...filters, dateTo: e.target.value })
+                    }
+                    className="mt-1 w-full calm-input px-3 py-2 text-sm "
                   />
                 </div>
               </>
@@ -334,11 +386,15 @@ function ReportsPage() {
 
             {/* Type Filter */}
             <div className="flex-1 min-w-[120px]">
-              <label className="text-xs font-semibold text-muted-foreground">Type</label>
+              <label className="text-xs font-semibold text-muted-foreground">
+                Type
+              </label>
               <select
                 value={filters.type}
-                onChange={(e) => setFilters({ ...filters, type: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                onChange={(e) =>
+                  setFilters({ ...filters, type: e.target.value })
+                }
+                className="mt-1 w-full calm-input px-3 py-2 text-sm "
               >
                 {TRANSACTION_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -350,15 +406,21 @@ function ReportsPage() {
 
             {/* Status Filter */}
             <div className="flex-1 min-w-[120px]">
-              <label className="text-xs font-semibold text-muted-foreground">Status</label>
+              <label className="text-xs font-semibold text-muted-foreground">
+                Status
+              </label>
               <select
                 value={filters.status}
-                onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                onChange={(e) =>
+                  setFilters({ ...filters, status: e.target.value })
+                }
+                className="mt-1 w-full calm-input px-3 py-2 text-sm "
               >
                 {STATUS_TYPES.map((s) => (
                   <option key={s} value={s}>
-                    {s === "All" ? "All Status" : s.charAt(0).toUpperCase() + s.slice(1)}
+                    {s === "All"
+                      ? "All Status"
+                      : s.charAt(0).toUpperCase() + s.slice(1)}
                   </option>
                 ))}
               </select>
@@ -366,15 +428,19 @@ function ReportsPage() {
 
             {/* Search */}
             <div className="flex-1 min-w-[180px]">
-              <label className="text-xs font-semibold text-muted-foreground">Search</label>
+              <label className="text-xs font-semibold text-muted-foreground">
+                Search
+              </label>
               <div className="relative mt-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   value={filters.search}
-                  onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                  onChange={(e) =>
+                    setFilters({ ...filters, search: e.target.value })
+                  }
                   placeholder="Search description..."
-                  className="w-full rounded-lg border border-border bg-background pl-9 pr-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                  className="w-full calm-input pl-9 pr-3 py-2 text-sm "
                 />
                 {filters.search && (
                   <button
@@ -390,7 +456,7 @@ function ReportsPage() {
             {/* Reset Button */}
             <button
               onClick={resetFilters}
-              className="h-10 px-4 rounded-lg border border-destructive/30 text-sm font-semibold text-destructive hover:bg-destructive/10"
+              className="h-10 px-4 rounded-lg bg-destructive/8 text-sm font-semibold text-destructive hover:bg-destructive/10"
             >
               Clear Filters
             </button>
@@ -427,7 +493,9 @@ function ReportsPage() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="surface-card p-5">
             <p className="text-sm text-muted-foreground">Total Amount</p>
-            <p className="text-2xl font-bold">${filteredStats.totalAmount.toLocaleString()}</p>
+            <p className="text-2xl font-bold">
+              ${filteredStats.totalAmount.toLocaleString()}
+            </p>
             <p className="text-xs text-muted-foreground">
               {filteredStats.totalTransactions} Transactions
             </p>
@@ -440,7 +508,9 @@ function ReportsPage() {
             <p className="text-xs text-muted-foreground">Credits to wallet</p>
           </div>
           <div className="surface-card p-5 border-l-4 border-rose-500">
-            <p className="text-sm text-muted-foreground">Total Out (Withdrawals)</p>
+            <p className="text-sm text-muted-foreground">
+              Total Out (Withdrawals)
+            </p>
             <p className="text-2xl font-bold text-rose-600">
               ${filteredStats.totalWithdrawals.toLocaleString()}
             </p>
@@ -449,7 +519,10 @@ function ReportsPage() {
           <div className="surface-card p-5 border-l-4 border-primary">
             <p className="text-sm text-muted-foreground">Net Balance Change</p>
             <p className="text-2xl font-bold text-primary">
-              ${(filteredStats.totalDeposits - filteredStats.totalWithdrawals).toLocaleString()}
+              $
+              {(
+                filteredStats.totalDeposits - filteredStats.totalWithdrawals
+              ).toLocaleString()}
             </p>
             <p className="text-xs text-muted-foreground">Income - Expense</p>
           </div>
@@ -457,7 +530,7 @@ function ReportsPage() {
 
         {/* ✅ Line Charts Section (padded SVGs, each chart has its own color) */}
         <div className="mt-6 surface-card p-6">
-          <div className="flex items-center justify-between mb-4 border-b pb-3">
+          <div className="flex items-center justify-between mb-4 pb-1">
             <h2 className="flex items-center gap-2 font-semibold">
               <Activity className="h-5 w-5 text-primary" />
               Daily Activity Insights
@@ -491,12 +564,17 @@ function ReportsPage() {
         {/* ✅ Transactions Table (Advanced) */}
         <div className="mt-6 surface-card p-6 overflow-hidden">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">Transactions ({filteredData.length})</h2>
+            <h2 className="font-semibold">
+              Transactions ({filteredData.length})
+            </h2>
             {/* legend صغير يوضح لون كل status */}
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
               {Object.entries(STATUS_COLORS).map(([status, c]) => (
                 <span key={status} className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.dot }} />
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: c.dot }}
+                  />
                   {status.charAt(0).toUpperCase() + status.slice(1)}
                 </span>
               ))}
@@ -511,7 +589,7 @@ function ReportsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
-                  <tr className="border-b border-border/40 text-left">
+                  <tr className=" text-left">
                     {[
                       { key: "created_at", label: "Date" },
                       { key: "type", label: "Type" },
@@ -547,17 +625,26 @@ function ReportsPage() {
                 </thead>
                 <tbody>
                   {filteredData.map((t) => {
-                    const { icon: Icon, color, bg, sign } = getTransactionMeta(t.type);
+                    const {
+                      icon: Icon,
+                      color,
+                      bg,
+                      sign,
+                    } = getTransactionMeta(t.type);
                     const symbol = CURRENCY_SYMBOL[t.currency] || t.currency;
-                    const statusColor = STATUS_COLORS[t.status] || DEFAULT_STATUS_COLOR;
+                    const statusColor =
+                      STATUS_COLORS[t.status] || DEFAULT_STATUS_COLOR;
 
                     return (
                       <tr
                         key={t.id}
-                        className={`border-b border-l-4 border-border/40 last:border-b-0 hover:bg-secondary/30 transition-colors ${statusColor.border}`}
+                        className={`border-l-4 hover:bg-secondary/30 transition-colors ${statusColor.border}`}
                       >
                         <td className="py-3 pl-2 text-muted-foreground whitespace-nowrap">
-                          {format(parseISO(t.created_at), "MMM d, yyyy • h:mm a")}
+                          {format(
+                            parseISO(t.created_at),
+                            "MMM d, yyyy • h:mm a",
+                          )}
                         </td>
                         <td className="py-3">
                           <span className="flex items-center gap-2 whitespace-nowrap">
@@ -585,7 +672,9 @@ function ReportsPage() {
                             </div>
                           )}
                         </td>
-                        <td className={`py-3 font-bold whitespace-nowrap ${color}`}>
+                        <td
+                          className={`py-3 font-bold whitespace-nowrap ${color}`}
+                        >
                           {sign} {symbol}{" "}
                           {parseFloat(t.amount).toLocaleString("en-US", {
                             minimumFractionDigits: 2,

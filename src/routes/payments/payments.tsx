@@ -58,11 +58,31 @@ const SIDEBAR = {
   items: [
     { label: "Payment Processing", to: "/payments" },
     { label: "Send Payment", hint: "Pay a partner", to: "/payments/send" },
-    { label: "Transfer to Partner", hint: "Partner-to-partner transfer", to: "/payments/send" },
-    { label: "Withdraw Funds", hint: "Send to your bank account", to: "/payments/withdraw" },
-    { label: "Deposit / Add Funds", hint: "Fund your LNF Pay account", to: "/payments/deposit" },
-    { label: "Payment Approvals", hint: "Review and approve payments", to: "/transactions" },
-    { label: "Scheduled Payments", hint: "Manage recurring payments", to: "/transactions" },
+    {
+      label: "Transfer to Partner",
+      hint: "Partner-to-partner transfer",
+      to: "/payments/send",
+    },
+    {
+      label: "Withdraw Funds",
+      hint: "Send to your bank account",
+      to: "/payments/withdraw",
+    },
+    {
+      label: "Deposit / Add Funds",
+      hint: "Fund your LNF Pay account",
+      to: "/payments/deposit",
+    },
+    {
+      label: "Payment Approvals",
+      hint: "Review and approve payments",
+      to: "/transactions",
+    },
+    {
+      label: "Scheduled Payments",
+      hint: "Manage recurring payments",
+      to: "/transactions",
+    },
     // { label: "Payment Templates", hint: "Manage payment templates", to: "/payments/templates" },
   ],
 };
@@ -134,7 +154,10 @@ function Payments() {
   }, []);
 
   // ✅ حساب إجمالي الرصيد
-  const totalBalance = balances.reduce((sum, b) => sum + parseFloat(b.balance || "0"), 0);
+  const totalBalance = balances.reduce(
+    (sum, b) => sum + parseFloat(b.balance || "0"),
+    0,
+  );
   const formattedTotal = totalBalance.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -147,7 +170,9 @@ function Payments() {
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="text-center">
             <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">Loading payment data...</p>
+            <p className="mt-4 text-muted-foreground">
+              Loading payment data...
+            </p>
           </div>
         </div>
       </AppShell>
@@ -177,7 +202,9 @@ function Payments() {
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {balances.length > 0 ? (
               balances.map((b) => {
-                const symbol = CURRENCY_SYMBOL[b.currency as keyof typeof CURRENCY_SYMBOL] || "$";
+                const symbol =
+                  CURRENCY_SYMBOL[b.currency as keyof typeof CURRENCY_SYMBOL] ||
+                  "$";
                 return (
                   <div key={b.currency} className="soft-tile p-4">
                     <p className="flex items-center gap-2 text-sm font-semibold">
@@ -190,7 +217,9 @@ function Payments() {
                         maximumFractionDigits: 2,
                       })}
                     </p>
-                    <p className="text-xs text-muted-foreground">Available Balance</p>
+                    <p className="text-xs text-muted-foreground">
+                      Available Balance
+                    </p>
                     <Link
                       to="/transactions"
                       className="mt-2 flex items-center gap-1 text-xs font-semibold text-primary"
@@ -208,7 +237,9 @@ function Payments() {
           </div>
           <p className="mt-5 text-sm font-semibold">
             Total Balance{" "}
-            <span className="font-normal text-muted-foreground">(Approx. USD Equivalent)</span>
+            <span className="font-normal text-muted-foreground">
+              (Approx. USD Equivalent)
+            </span>
           </p>
           <p className="text-2xl font-bold">${formattedTotal}</p>
           <p className="text-xs text-muted-foreground">
@@ -254,22 +285,29 @@ function Payments() {
                 1
               </span>
             )}
-            <Link to="/transactions" className="ml-auto text-sm font-semibold text-primary">
+            <Link
+              to="/transactions"
+              className="ml-auto text-sm font-semibold text-primary"
+            >
               View All
             </Link>
           </div>
           <div className="mt-4 space-y-4">
             {/* ✅ Pending Transfer */}
             {pendingTransfer && (
-              <div className="flex items-center gap-3 soft-tile p-4 border border-warning/30 bg-warning/5">
+              <div className="flex items-center gap-3 calm-note p-4 bg-warning/5">
                 <FileText className="h-6 w-6 text-warning" />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold">Payment awaiting confirmation</p>
+                  <p className="text-sm font-semibold">
+                    Payment awaiting confirmation
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {pendingTransfer.description} • {pendingTransfer.currency}{" "}
                     {parseFloat(pendingTransfer.amount).toFixed(2)}
                   </p>
-                  <p className="text-xs text-muted-foreground">To: {pendingTransfer.toUser}</p>
+                  <p className="text-xs text-muted-foreground">
+                    To: {pendingTransfer.toUser}
+                  </p>
                 </div>
                 <Link
                   to="/transactions"
@@ -282,11 +320,13 @@ function Payments() {
 
             {/* ✅ No pending */}
             {!pendingTransfer && (
-              <div className="flex items-center gap-3 soft-tile p-4 border border-success/30 bg-success/5">
+              <div className="flex items-center gap-3 calm-note p-4 bg-success/5">
                 <CheckCircle2 className="h-6 w-6 text-success" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold">All caught up!</p>
-                  <p className="text-xs text-muted-foreground">No pending payments.</p>
+                  <p className="text-xs text-muted-foreground">
+                    No pending payments.
+                  </p>
                 </div>
               </div>
             )}
@@ -306,7 +346,7 @@ function Payments() {
           {lastTransactions.length > 0 ? (
             <table className="mt-4 w-full text-sm">
               <thead className="text-xs text-muted-foreground">
-                <tr className="border-b border-border/40 text-left">
+                <tr className=" text-left">
                   <th className="pb-2 font-medium">Date</th>
                   <th className="pb-2 font-medium">Type</th>
                   <th className="pb-2 font-medium">Description</th>
@@ -316,7 +356,10 @@ function Payments() {
               </thead>
               <tbody>
                 {lastTransactions.slice(0, 5).map((t) => {
-                  const symbol = CURRENCY_SYMBOL[t.currency as keyof typeof CURRENCY_SYMBOL] || "$";
+                  const symbol =
+                    CURRENCY_SYMBOL[
+                      t.currency as keyof typeof CURRENCY_SYMBOL
+                    ] || "$";
 
                   // ✅ نحسب العلامة بناءً على نوع الحركة المالية بشكل دقيق
                   let sign = "+";
@@ -334,7 +377,7 @@ function Payments() {
                   }
 
                   return (
-                    <tr key={t.id} className="border-b border-slate-100 last:border-0">
+                    <tr key={t.id} className="calm-row">
                       <td className="py-3 text-slate-500 text-xs">
                         {new Date(t.createdAt).toLocaleDateString("en-US", {
                           day: "2-digit",
@@ -350,11 +393,16 @@ function Payments() {
                       <td className={`py-3 text-xs font-bold ${colorClass}`}>
                         {sign}
                         {symbol}
-                        {parseFloat(t.amount).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                        {parseFloat(t.amount).toLocaleString("en-US", {
+                          minimumFractionDigits: 2,
+                        })}
                       </td>
                       <td className="py-3">
                         <StatusPill
-                          status={t.status || (t.type === "add" ? "Completed" : "Processing")}
+                          status={
+                            t.status ||
+                            (t.type === "add" ? "Completed" : "Processing")
+                          }
                         />
                       </td>
                     </tr>
@@ -374,21 +422,22 @@ function Payments() {
         <div className="surface-card p-6">
           <h2 className="font-semibold">Fund Your LNF Pay Account</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Add funds to your account using the beneficiary bank details below. Select a currency to
-            view details.
+            Add funds to your account using the beneficiary bank details below.
+            Select a currency to view details.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {balances.map((b) => (
               <button
                 key={b.currency}
                 onClick={() => setCurrency(b.currency)}
-                className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
                   currency === b.currency
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border hover:bg-secondary"
+                    ? "bg-primary/12 text-primary"
+                    : "bg-secondary/70 hover:bg-secondary"
                 }`}
               >
-                <CurrencyIcon code={b.currency} className="h-7 w-7" /> {b.currency}
+                <CurrencyIcon code={b.currency} className="h-7 w-7" />{" "}
+                {b.currency}
               </button>
             ))}
             <Link
@@ -400,19 +449,25 @@ function Payments() {
           </div>
           <p className="mt-5 flex gap-2 rounded-xl bg-info-soft p-4 text-sm">
             <Info className="h-5 w-5 shrink-0 text-primary" />
-            Please use your company name as the payment reference when depositing funds. Funds are
-            usually available within 1–2 business days after we receive them.
+            Please use your company name as the payment reference when
+            depositing funds. Funds are usually available within 1–2 business
+            days after we receive them.
           </p>
         </div>
 
         <div className="surface-card p-6">
-          <h2 className="font-semibold">Your Partners ({partners.length + subAccounts.length})</h2>
+          <h2 className="font-semibold">
+            Your Partners ({partners.length + subAccounts.length})
+          </h2>
           <div className="mt-4 space-y-3 max-h-60 overflow-y-auto">
             {/* ✅ Partners from API */}
             {partners.length > 0 && (
               <>
                 {partners.map((partner: any) => (
-                  <div key={partner.id} className="flex items-center gap-3 soft-tile p-3">
+                  <div
+                    key={partner.id}
+                    className="flex items-center gap-3 soft-tile p-3"
+                  >
                     <span className="flex h-9 w-9 items-center justify-center rounded-full gradient-primary text-xs font-bold text-primary-foreground">
                       {partner.displayName?.[0] || partner.name?.[0] || "P"}
                     </span>
@@ -420,7 +475,9 @@ function Payments() {
                       <p className="text-sm font-semibold truncate">
                         {partner.displayName || partner.name}
                       </p>
-                      <p className="text-xs text-muted-foreground truncate">{partner.email}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {partner.email}
+                      </p>
                     </div>
                     {partner.favorite && (
                       <span className="text-xs text-warning" title="Favorite">
@@ -448,7 +505,10 @@ function Payments() {
             {subAccounts.length > 0 && (
               <>
                 {subAccounts.map((partner: any) => (
-                  <div key={partner.id} className="flex items-center gap-3 soft-tile p-3">
+                  <div
+                    key={partner.id}
+                    className="flex items-center gap-3 soft-tile p-3"
+                  >
                     <span className="flex h-9 w-9 items-center justify-center rounded-full gradient-primary text-xs font-bold text-primary-foreground">
                       {partner.displayName?.[0] || partner.name?.[0] || "P"}
                     </span>
@@ -456,7 +516,9 @@ function Payments() {
                       <p className="text-sm font-semibold truncate">
                         {partner.displayName || partner.name}
                       </p>
-                      <p className="text-xs text-muted-foreground truncate">{partner.email}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {partner.email}
+                      </p>
                     </div>
                     {/* ✅ نفس الموضوع هنا كمان للـ sub-accounts */}
                     <Link
@@ -475,12 +537,14 @@ function Payments() {
             )}
 
             {partners.length === 0 && subAccounts.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground">No partners available</div>
+              <div className="text-center py-8 text-muted-foreground">
+                No partners available
+              </div>
             )}
           </div>
           <Link
             to="/partners"
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/30 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-primary/5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
           >
             <Plus className="h-4 w-4" /> Add New Partner
           </Link>
@@ -493,17 +557,22 @@ function Payments() {
           <h2 className="font-semibold">Your Registered Bank Accounts</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {bankAccounts.map((account) => (
-              <div
-                key={account.id}
-                className="rounded-lg bg-secondary/50 p-4 border border-border/40"
-              >
+              <div key={account.id} className="rounded-lg calm-note p-4">
                 <p className="font-semibold text-sm">{account.accountName}</p>
-                <p className="text-xs text-muted-foreground mt-1">{account.bankName || "N/A"}</p>
-                <p className="text-xs text-muted-foreground">{account.bankCountry}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {account.bankName || "N/A"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {account.bankCountry}
+                </p>
                 {account.accountNumber && (
-                  <p className="text-xs font-mono mt-2">Account: {account.accountNumber}</p>
+                  <p className="text-xs font-mono mt-2">
+                    Account: {account.accountNumber}
+                  </p>
                 )}
-                {account.swift && <p className="text-xs font-mono">SWIFT: {account.swift}</p>}
+                {account.swift && (
+                  <p className="text-xs font-mono">SWIFT: {account.swift}</p>
+                )}
                 <div className="mt-2 flex items-center gap-2">
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${

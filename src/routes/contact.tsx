@@ -3,14 +3,26 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/wsa/AppShell";
 import { contactService, ContactFormData } from "@/services/contact.service";
-import { Mail, User, MessageSquare, Send, Loader2, CheckCircle2, Phone, Clock } from "lucide-react";
+import {
+  Mail,
+  User,
+  MessageSquare,
+  Send,
+  Loader2,
+  CheckCircle2,
+  Phone,
+  Clock,
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact Support — LNF Pay" },
-      { name: "description", content: "Get in touch with the LNF Pay support team." },
+      {
+        name: "description",
+        content: "Get in touch with the LNF Pay support team.",
+      },
     ],
   }),
   component: ContactPage,
@@ -31,9 +43,13 @@ function ContactPage() {
 
   // ✅ الحل السحري: استخدام ContactFormData مباشرة في الـ state
   // ده معناه أي حقل بتضيفه في الـ interface هيتضاف هنا أوتوماتيك!
-  const [formData, setFormData] = useState<ContactFormData>({} as ContactFormData);
+  const [formData, setFormData] = useState<ContactFormData>(
+    {} as ContactFormData,
+  );
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -42,7 +58,12 @@ function ContactPage() {
     e.preventDefault();
 
     // ✅ Validation بسيط (تأكد إن الحقول الموجودة مش فاضية)
-    if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+    if (
+      !formData.name ||
+      !formData.email ||
+      !formData.subject ||
+      !formData.message
+    ) {
       toast.error("Please fill in all required fields.");
       return;
     }
@@ -71,7 +92,8 @@ function ContactPage() {
           <div>
             <h1 className="text-3xl font-bold">Contact Support</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Have a question or need help? Send us a message and we'll get back to you.
+              Have a question or need help? Send us a message and we'll get back
+              to you.
             </p>
           </div>
         </div>
@@ -82,7 +104,10 @@ function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="name" className="text-sm font-medium block mb-2">
+                  <label
+                    htmlFor="name"
+                    className="text-sm font-medium block mb-2"
+                  >
                     Full Name <span className="text-destructive">*</span>
                   </label>
                   <div className="relative">
@@ -95,12 +120,15 @@ function ContactPage() {
                       value={formData.name || ""}
                       onChange={handleChange}
                       placeholder="e.g. Ahmed s"
-                      className="h-11 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
+                      className="h-11 w-full calm-input pl-9 pr-3 text-sm "
                     />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="email" className="text-sm font-medium block mb-2">
+                  <label
+                    htmlFor="email"
+                    className="text-sm font-medium block mb-2"
+                  >
                     Email Address <span className="text-destructive">*</span>
                   </label>
                   <div className="relative">
@@ -113,14 +141,17 @@ function ContactPage() {
                       value={formData.email || ""}
                       onChange={handleChange}
                       placeholder="e.g. ahmedasassd24@gmail.com"
-                      className="h-11 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
+                      className="h-11 w-full calm-input pl-9 pr-3 text-sm "
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="subject" className="text-sm font-medium block mb-2">
+                <label
+                  htmlFor="subject"
+                  className="text-sm font-medium block mb-2"
+                >
                   Subject <span className="text-destructive">*</span>
                 </label>
                 <div className="relative">
@@ -133,13 +164,16 @@ function ContactPage() {
                     value={formData.subject || ""}
                     onChange={handleChange}
                     placeholder="e.g. Account Inquiry"
-                    className="h-11 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"
+                    className="h-11 w-full calm-input pl-9 pr-3 text-sm "
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="message" className="text-sm font-medium block mb-2">
+                <label
+                  htmlFor="message"
+                  className="text-sm font-medium block mb-2"
+                >
                   Message <span className="text-destructive">*</span>
                 </label>
                 <textarea
@@ -150,7 +184,7 @@ function ContactPage() {
                   value={formData.message || ""}
                   onChange={handleChange}
                   placeholder="Tell us how we can help you..."
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20 resize-y"
+                  className="w-full calm-input px-3 py-2 text-sm  resize-y"
                 />
               </div>
 
@@ -183,21 +217,27 @@ function ContactPage() {
                   <Mail className="h-5 w-5 text-primary" />
                   <div>
                     <p className="text-sm font-semibold">Email</p>
-                    <p className="text-xs text-muted-foreground">support@wsapay.com</p>
+                    <p className="text-xs text-muted-foreground">
+                      support@wsapay.com
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 soft-tile p-4">
                   <Phone className="h-5 w-5 text-primary" />
                   <div>
                     <p className="text-sm font-semibold">Phone</p>
-                    <p className="text-xs text-muted-foreground">+1 (800) 123-4567</p>
+                    <p className="text-xs text-muted-foreground">
+                      +1 (800) 123-4567
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 soft-tile p-4">
                   <Clock className="h-5 w-5 text-primary" />
                   <div>
                     <p className="text-sm font-semibold">Working Hours</p>
-                    <p className="text-xs text-muted-foreground">24/7 Support Available</p>
+                    <p className="text-xs text-muted-foreground">
+                      24/7 Support Available
+                    </p>
                   </div>
                 </div>
               </div>

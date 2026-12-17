@@ -7,7 +7,10 @@ export const Route = createFileRoute("/help")({
   head: () => ({
     meta: [
       { title: "Help Center — LNF Pay" },
-      { name: "description", content: "Find answers to frequently asked questions and support." },
+      {
+        name: "description",
+        content: "Find answers to frequently asked questions and support.",
+      },
     ],
   }),
   component: HelpPage,
@@ -111,13 +114,17 @@ function HelpPage() {
         </div>
 
         <div id="faq" className="mt-6 surface-card scroll-mt-24 p-6">
-          <h2 className="mb-4 text-xl font-semibold">Frequently Asked Questions</h2>
-          <div className="divide-y divide-border/60">
+          <h2 className="mb-4 text-xl font-semibold">
+            Frequently Asked Questions
+          </h2>
+          <div className="">
             {FAQS.map((item) => (
               <details key={item.q} className="group py-3">
                 <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
                   {item.q}
-                  <span className="ml-4 text-primary transition-transform group-open:rotate-45">+</span>
+                  <span className="ml-4 text-primary transition-transform group-open:rotate-45">
+                    +
+                  </span>
                 </summary>
                 <p className="mt-2 text-sm text-muted-foreground">{item.a}</p>
               </details>
@@ -126,7 +133,9 @@ function HelpPage() {
         </div>
 
         <div className="mt-6 surface-card p-6 text-center">
-          <p className="text-muted-foreground mb-4">Can't find what you're looking for?</p>
+          <p className="text-muted-foreground mb-4">
+            Can't find what you're looking for?
+          </p>
           <a
             href="/contact"
             className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-6 py-3 text-sm font-semibold text-primary hover:bg-primary/20"

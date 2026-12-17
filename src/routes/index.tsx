@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createFileRoute, useNavigate, redirect, Link } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  useNavigate,
+  redirect,
+  Link,
+} from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import {
   ArrowRight,
@@ -38,7 +43,10 @@ export const Route = createFileRoute("/")({
         content:
           "Sign in to LNF Pay to send and receive company-to-company payments, settle invoices and manage USD, EUR and GBP balances.",
       },
-      { property: "og:title", content: "LNF Pay — Business payments, connected by LNF" },
+      {
+        property: "og:title",
+        content: "LNF Pay — Business payments, connected by LNF",
+      },
       {
         property: "og:description",
         content:
@@ -54,7 +62,10 @@ export const Route = createFileRoute("/")({
           setTimeout(() => reject(new Error("Timeout")), 5000),
         );
 
-        const user = await Promise.race([authService.checkAuth(), timeoutPromise]);
+        const user = await Promise.race([
+          authService.checkAuth(),
+          timeoutPromise,
+        ]);
 
         if (user) {
           throw redirect({ to: "/dashboard" });
@@ -150,7 +161,8 @@ function LoginPage() {
               connected by <span className="text-brand-magenta">LNF.</span>
             </h1>
             <p className="mt-5 max-w-md text-white/70">
-              A secure payment and settlement platform built for companies across the LNF network.
+              A secure payment and settlement platform built for companies
+              across the LNF network.
             </p>
 
             <ul className="mt-10 max-w-md divide-y divide-white/10">
@@ -161,7 +173,9 @@ function LoginPage() {
                   </span>
                   <span>
                     <span className="block font-bold text-white">{title}</span>
-                    <span className="mt-1 block text-sm text-white/65">{body}</span>
+                    <span className="mt-1 block text-sm text-white/65">
+                      {body}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -169,9 +183,14 @@ function LoginPage() {
 
             <div className="mt-10 max-w-md rounded-2xl border border-white/12 bg-white/8 p-5 backdrop-blur">
               <div className="flex items-center gap-5">
-                <CheckCircle2 className="h-14 w-14 text-success" strokeWidth={1.5} />
+                <CheckCircle2
+                  className="h-14 w-14 text-success"
+                  strokeWidth={1.5}
+                />
                 <div>
-                  <p className="text-sm font-semibold text-brand-magenta">Payment completed</p>
+                  <p className="text-sm font-semibold text-brand-magenta">
+                    Payment completed
+                  </p>
                   <p className="text-lg font-bold text-white">ABC Logistics</p>
                   <p className="text-sm text-white/65">Invoice INV-88241</p>
                   <p className="mt-1 flex items-center gap-3 text-lg font-bold text-white">
@@ -189,7 +208,10 @@ function LoginPage() {
         <section className="flex flex-col bg-background px-6 py-8 lg:px-14">
           <div className="flex items-center justify-end gap-4 text-sm">
             <span className="text-border">|</span>
-            <Link to="/public/support" className="flex items-center gap-2 font-semibold text-primary">
+            <Link
+              to="/public/support"
+              className="flex items-center gap-2 font-semibold text-primary"
+            >
               <Headphones className="h-4 w-4" />
               LNF Pay Support
             </Link>
@@ -223,7 +245,7 @@ function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@company.com"
-                    className="h-11 w-full bg-transparent pr-3 text-sm outline-none disabled:opacity-50"
+                    className="h-11 w-full bg-transparent pr-3 text-sm disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -244,7 +266,7 @@ function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={isLoading}
                     placeholder="Enter your password"
-                    className="h-11 w-full bg-transparent text-sm outline-none disabled:opacity-50"
+                    className="h-11 w-full bg-transparent text-sm disabled:opacity-50"
                   />
                   <button
                     type="button"
@@ -252,7 +274,11 @@ function LoginPage() {
                     onClick={() => setShowPassword((v) => !v)}
                     className="px-3 text-muted-foreground disabled:opacity-50"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -288,13 +314,13 @@ function LoginPage() {
               </button>
             </form>
 
-            <div className="mt-6 border-t border-border/40 pt-6">
+            <div className="mt-6 pt-6">
               <p className="text-center text-sm text-muted-foreground mb-3">
                 Don't have an account?
               </p>
               <Link
                 to="/register"
-                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-primary bg-transparent px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
+                className="flex w-full items-center justify-center gap-2 rounded-lg calm-btn-soft px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
               >
                 <UserPlus className="h-4 w-4" />
                 Create an Account
@@ -303,27 +329,28 @@ function LoginPage() {
 
             <div className="mt-6 text-center">
               <p className="flex items-center justify-center gap-2 text-sm font-semibold">
-                <ShieldCheck className="h-4 w-4 text-primary" /> Secure LNF Pay access
+                <ShieldCheck className="h-4 w-4 text-primary" /> Secure LNF Pay
+                access
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Your account and transaction activity are protected through LNF Pay security
-                controls.
+                Your account and transaction activity are protected through LNF
+                Pay security controls.
               </p>
             </div>
 
             <div className="my-6 flex items-center gap-4 text-xs text-muted-foreground">
-              <span className="h-px flex-1 bg-border" /> or{" "}
-              <span className="h-px flex-1 bg-border" />
+              <span className="h-px flex-1 bg-border/50" /> or{" "}
+              <span className="h-px flex-1 bg-border/50" />
             </div>
 
             <h3 className="text-lg font-bold">New to LNF Pay?</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              If your company is an eligible LNF member and does not yet have a LNF Pay account,
-              start your application online.
+              If your company is an eligible LNF member and does not yet have a
+              LNF Pay account, start your application online.
             </p>
             <Link
               to="/register"
-              className="mt-4 flex h-12 items-center justify-center gap-2 rounded-lg border-2 border-primary text-sm font-semibold text-primary"
+              className="mt-4 flex h-12 items-center justify-center gap-2 calm-btn-soft text-sm font-semibold text-primary"
             >
               <UserPlus className="h-4 w-4" /> Open a LNF Pay Account
             </Link>
@@ -337,7 +364,10 @@ function LoginPage() {
               <p className="text-sm">
                 Having trouble signing in?
                 <br />
-                <Link to="/public/support" className="font-semibold text-primary">
+                <Link
+                  to="/public/support"
+                  className="font-semibold text-primary"
+                >
                   Contact LNF Pay Support
                 </Link>
               </p>
@@ -404,7 +434,6 @@ function LoginPage() {
               <ShieldCheck className="h-5 w-5" />
             </a>
             {/* Language */}
-           
           </span>
         </div>
       </footer>

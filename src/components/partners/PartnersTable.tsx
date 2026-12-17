@@ -1,4 +1,5 @@
-import { Loader2, Star, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
 import type { PartnerModel } from "@/models/partner.model";
 
 interface Props {
@@ -9,7 +10,10 @@ interface Props {
   onToggle: (id: number, add: boolean) => void;
 }
 
-/** جدول شركاء بيستخدمه الـ "All Partners" والـ "Selected Payees" بنفس الشكل */
+const BTN =
+  "inline-flex h-10 min-w-[74px] items-center justify-center rounded-md px-4 text-sm font-semibold disabled:opacity-50";
+
+/** جدول الشركاء: الشركة / الموقع / Member ID / الحالة / (Pay + Remove أو Add) */
 export function PartnersTable({
   partners,
   emptyMessage,
@@ -18,15 +22,15 @@ export function PartnersTable({
   onToggle,
 }: Props) {
   return (
-    <div className="overflow-x-auto">
-      <table className="mt-4 w-full text-sm">
-        <thead className="text-xs text-muted-foreground">
-          <tr className="border-b border-border/40 text-left">
-            <th className="pb-2 font-medium">Company Name</th>
-            <th className="pb-2 font-medium">Country</th>
-            <th className="pb-2 font-medium">City</th>
-            <th className="pb-2 font-medium">Status</th>
-            <th className="pb-2 font-medium text-center">Actions</th>
+    <div className="overflow-x-auto calm-card">
+      <table className="w-full text-[15px]">
+        <thead className="bg-secondary/70 text-left">
+          <tr>
+            <th className="px-5 py-3.5 font-semibold">Company</th>
+            <th className="px-5 py-3.5 font-semibold">Location</th>
+            <th className="px-5 py-3.5 font-semibold">Member ID</th>
+            <th className="px-5 py-3.5 font-semibold">Status</th>
+            <th className="px-5 py-3.5 font-semibold">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -35,60 +39,75 @@ export function PartnersTable({
               const fav = isFavorite(p.id);
               const pending = pendingActionId === p.id;
               return (
-                <tr key={p.id} className="border-b border-border/40 last:border-0">
-                  <td className="py-3 pr-3 font-medium">{p.label}</td>
-                  <td className="py-3 text-muted-foreground">
-                    <div className="flex items-center gap-2">
+                <tr key={p.id} className="calm-row">
+                  <td className="px-5 py-4 font-medium">{p.label}</td>
+                  <td className="px-5 py-4">
+                    <span className="flex items-center gap-2">
                       {p.countryFlag && (
                         <img
                           src={p.countryFlag}
-                          alt={p.countryName}
-                          className="h-4 w-6 rounded object-cover"
+                          alt=""
+                          className="h-4 w-6 rounded-sm object-cover"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = "none";
+                            (e.target as HTMLImageElement).style.display =
+                              "none";
                           }}
                         />
                       )}
-                      <span>{p.countryName}</span>
-                    </div>
+                      {p.countryName}
+                    </span>
                   </td>
-                  <td className="py-3 text-muted-foreground">{p.locationText}</td>
-                  <td className="py-3">
+                  <td className="px-5 py-4">{p.memberId}</td>
+                  <td className="px-5 py-4">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${p.statusClasses}`}
+                      className={`rounded px-3 py-1 text-sm font-semibold ${p.statusClasses}`}
                     >
                       {p.statusLabel}
                     </span>
                   </td>
-                  <td className="py-3">
-                    <button
-                      onClick={() => onToggle(p.id, !fav)}
-                      disabled={pending}
-                      className={`flex w-full items-center justify-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
-                        fav
-                          ? "bg-destructive/10 text-destructive hover:bg-destructive/20"
-                          : "bg-primary/10 text-primary hover:bg-primary/20"
-                      }`}
-                    >
-                      {pending ? (
-                        <Loader2 className="h-3 w-3 animate-spin" />
-                      ) : fav ? (
-                        <>
-                          <X className="h-3 w-3" /> Remove
-                        </>
-                      ) : (
-                        <>
-                          <Star className="h-3 w-3" /> Add
-                        </>
-                      )}
-                    </button>
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      {fav &&
+                        (p.isApproved ? (
+                          <Link
+                            to="/payments/send"
+                            search={{ partnerId: p.id, partnerName: p.label }}
+                            className={`${BTN} bg-primary text-primary-foreground hover:bg-primary/90`}
+                          >
+                            Pay
+                          </Link>
+                        ) : (
+                          <span
+                            title="Inactive companies cannot receive payments"
+                            className={`${BTN} cursor-not-allowed bg-secondary text-muted-foreground`}
+                          >
+                            Pay
+                          </span>
+                        ))}
+                      <button
+                        onClick={() => onToggle(p.id, !fav)}
+                        disabled={pending}
+                        className={`${BTN} calm-btn-soft`}
+                      >
+                        {pending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : fav ? (
+                          "Remove"
+                        ) : (
+                          "Add"
+                        )}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               );
             })
           ) : (
             <tr>
-              <td colSpan={5} className="py-8 text-center text-muted-foreground">
+              <td
+                colSpan={5}
+                className="px-5 py-12 text-center text-muted-foreground"
+              >
                 {emptyMessage}
               </td>
             </tr>

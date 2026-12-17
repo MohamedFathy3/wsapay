@@ -1,70 +1,194 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { Search } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Info, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useApp } from "@/contexts/AppContext";
+import { contactService } from "@/services/contact.service";
+import { extractApiError } from "@/lib/api-error";
 
-interface UsersTabProps {
-  subAccounts: any[];
-}
+const FIELD = "h-12 w-full calm-input px-4 text-[15px]  ";
+const PERMISSIONS = [
+  "Account administrator",
+  "Payment user",
+  "View only",
+] as const;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function UsersTab({ subAccounts }: UsersTabProps) {
-  return (
-    <div className="mt-6 surface-card p-6">
-      <h2 className="font-semibold">Users in Your Company</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Manage users, roles and permissions for your LNF Pay account.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <div className="flex min-w-64 flex-1 items-center gap-2 rounded-lg bg-secondary/70 px-3">
-          <Search className="h-4 w-4 text-muted-foreground" />
-          <input
-            placeholder="Search users by name or email"
-            className="h-10 w-full bg-transparent text-sm outline-none"
-          />
-        </div>
-        <select className="h-10 rounded-lg bg-secondary/70 bg-card px-3 text-sm">
-          <option>All Roles</option>
-        </select>
-      </div>
-      <table className="mt-5 w-full text-sm">
-        <thead className="text-xs text-muted-foreground">
-          <tr className="border-b border-border/40 text-left">
-            <th className="pb-2 font-medium">Name</th>
-            <th className="pb-2 font-medium">Email</th>
-            <th className="pb-2 font-medium">Role</th>
-            <th className="pb-2 font-medium">Status</th>
-            <th className="pb-2 font-medium">Last Login</th>
-          </tr>
-        </thead>
-        <tbody>
-          {subAccounts.length > 0 ? (
-            subAccounts.map((u: any) => (
-              <tr key={u.id} className="border-b border-border/40 last:border-0">
-                <td className="py-3">
-                  <span className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full gradient-primary text-xs font-bold text-primary-foreground">
-                      {(u.displayName?.[0] || u.name?.[0] || "U").toUpperCase()}
-                    </span>
-                    <span className="font-medium">{u.displayName || u.name}</span>
-                  </span>
-                </td>
-                <td className="py-3 text-muted-foreground">{u.email}</td>
-                <td className="py-3">Member</td>
-                <td className="py-3">
-                  <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
-                    Active
-                  </span>
-                </td>
-                <td className="py-3 text-muted-foreground">N/A</td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={5} className="py-6 text-center text-muted-foreground">
-                No sub-accounts found.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+/**
+ * دعوة مستخدم جديد. الـ API مفيهوش endpoint لإضافة مستخدمين،
+ * فالطلب بيتبعت لدعم LNF (contact) وهم اللي بيفعّلوا المستخدم.
+ */
+export function UsersTab() {
+  const { user } = useApp();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    mobile: "",
+    permission: "",
+  });
+  const [step, setStep] = useState<"form" | "review">("form");
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+
+  const set = (k: keyof typeof form, v: string) => {
+    setError(null);
+    setForm((f) => ({ ...f, [k]: v }));
+  };
+
+  const back = () => navigate({ to: "/administration", hash: "company" });
+
+  const review = () => {
+    if (!form.name.trim()) return setError("Enter the user's full name.");
+    if (!EMAIL_RE.test(form.email.trim()))
+      return setError("Enter a valid business email.");
+    if (!form.permission) return setError("Select a permission level.");
+    setStep("review");
+  };
+
+  const send = async () => {
+    if (sending) return;
+    setSending(true);
+    try {
+      await contactService.sendMessage({
+        name: user?.displayName || user?.name || "Member",
+        email: user?.email_company || user?.email || "",
+        subject: `Invite authorised user — LNF-${user?.id}`,
+        message: [
+          `Please add an authorised user to member LNF-${user?.id}.`,
+          `Full name: ${form.name.trim()}`,
+          `Business email: ${form.email.trim()}`,
+          `Mobile: ${form.mobile.trim() || "—"}`,
+          `Permission level: ${form.permission}`,
+        ].join("\n"),
+      });
+      toast.success("Invitation request sent to LNF");
+      back();
+    } catch (e) {
+      toast.error(extractApiError(e, "Could not send the invitation"));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const row = (label: string, node: React.ReactNode, optional = false) => (
+    <div className="grid items-center gap-2 md:grid-cols-[200px_1fr]">
+      <label className="text-lg font-semibold">
+        {label}{" "}
+        {optional && (
+          <span className="text-sm font-normal text-muted-foreground">
+            (optional)
+          </span>
+        )}
+      </label>
+      {node}
     </div>
+  );
+
+  return (
+    <section className="mt-5 calm-card p-6">
+      <h2 className="text-2xl font-bold">
+        {step === "form" ? "Invite an authorised user" : "Review invitation"}
+      </h2>
+
+      {step === "form" ? (
+        <div className="mt-5 space-y-4">
+          {row(
+            "Full name",
+            <input
+              className={FIELD}
+              value={form.name}
+              onChange={(e) => set("name", e.target.value)}
+              placeholder="Enter full name"
+            />,
+          )}
+          {row(
+            "Business email",
+            <input
+              type="email"
+              className={FIELD}
+              value={form.email}
+              onChange={(e) => set("email", e.target.value)}
+              placeholder="Enter business email"
+            />,
+          )}
+          {row(
+            "Mobile",
+            <input
+              className={FIELD}
+              value={form.mobile}
+              onChange={(e) => set("mobile", e.target.value)}
+              placeholder="Enter mobile number"
+            />,
+            true,
+          )}
+          {row(
+            "Permission level",
+            <select
+              className={FIELD}
+              value={form.permission}
+              onChange={(e) => set("permission", e.target.value)}
+            >
+              <option value="">Select permissions</option>
+              {PERMISSIONS.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>,
+          )}
+        </div>
+      ) : (
+        <dl className="mt-5 grid gap-3 text-[15px] sm:grid-cols-[200px_1fr]">
+          <dt className="font-semibold text-foreground/70">Full name</dt>
+          <dd>{form.name}</dd>
+          <dt className="font-semibold text-foreground/70">Business email</dt>
+          <dd>{form.email}</dd>
+          <dt className="font-semibold text-foreground/70">Mobile</dt>
+          <dd>{form.mobile || "—"}</dd>
+          <dt className="font-semibold text-foreground/70">Permission level</dt>
+          <dd>{form.permission}</dd>
+        </dl>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-3 text-sm font-medium text-destructive">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-5 flex items-center gap-3 rounded-lg bg-primary/5 px-5 py-3 text-sm">
+        <Info className="h-5 w-5 shrink-0 text-primary" />
+        Only grant the access this person needs. Balance crediting and account
+        activation are managed by LNF.
+      </div>
+
+      <div className="mt-5 flex gap-3">
+        {step === "form" ? (
+          <button
+            onClick={review}
+            className="h-12 rounded-lg bg-primary px-7 font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            Review invitation
+          </button>
+        ) : (
+          <button
+            onClick={send}
+            disabled={sending}
+            className="inline-flex h-12 min-w-[170px] items-center justify-center rounded-lg bg-primary px-7 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+          >
+            {sending ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              "Send invitation"
+            )}
+          </button>
+        )}
+        <button
+          onClick={step === "form" ? back : () => setStep("form")}
+          className="h-12 calm-btn-outline px-7 font-semibold "
+        >
+          {step === "form" ? "Cancel" : "Back"}
+        </button>
+      </div>
+    </section>
   );
 }

@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useNavigate,
+} from "@tanstack/react-router";
 import { useState, useRef, useEffect } from "react";
 import {
   ArrowRight,
@@ -47,10 +52,25 @@ export const Route = createFileRoute("/register")({
 const FORM_FIELDS = [
   { key: "name", label: "Company Name", type: "text", required: true },
   { key: "display_name", label: "Display Name", type: "text", required: false },
-  { key: "email_company", label: "Company Email", type: "email", required: true },
+  {
+    key: "email_company",
+    label: "Company Email",
+    type: "email",
+    required: true,
+  },
   // ✅ Phone Number هنضيفها بشكل منفصل مع كود الدولة
-  { key: "address_one", label: "Address Line 1", type: "text", required: false },
-  { key: "address_two", label: "Address Line 2", type: "text", required: false },
+  {
+    key: "address_one",
+    label: "Address Line 1",
+    type: "text",
+    required: false,
+  },
+  {
+    key: "address_two",
+    label: "Address Line 2",
+    type: "text",
+    required: false,
+  },
   { key: "city", label: "City", type: "text", required: false },
   { key: "state", label: "State / Province", type: "text", required: false },
   { key: "postal_code", label: "Postal Code", type: "text", required: false },
@@ -58,18 +78,44 @@ const FORM_FIELDS = [
 ];
 
 const ADMIN_FIELDS = [
-  { key: "first_name_administrator", label: "First Name", type: "text", required: false },
-  { key: "middle_name_administrator", label: "Middle Name", type: "text", required: false },
-  { key: "last_name_administrator", label: "Last Name", type: "text", required: false },
-  { key: "mobile_administrator", label: "Mobile Number", type: "text", required: false },
-  { key: "phone_administrator", label: "Phone Number", type: "text", required: false },
+  {
+    key: "first_name_administrator",
+    label: "First Name",
+    type: "text",
+    required: false,
+  },
+  {
+    key: "middle_name_administrator",
+    label: "Middle Name",
+    type: "text",
+    required: false,
+  },
+  {
+    key: "last_name_administrator",
+    label: "Last Name",
+    type: "text",
+    required: false,
+  },
+  {
+    key: "mobile_administrator",
+    label: "Mobile Number",
+    type: "text",
+    required: false,
+  },
+  {
+    key: "phone_administrator",
+    label: "Phone Number",
+    type: "text",
+    required: false,
+  },
   { key: "email", label: "Email Address", type: "email", required: true },
 ];
 
 function RegisterPage() {
   const navigate = useNavigate();
-  const { location: detectedLocation, isLoading: isDetectingLocation } = useCountryDetection();
-  
+  const { location: detectedLocation, isLoading: isDetectingLocation } =
+    useCountryDetection();
+
   const [formData, setFormData] = useState<any>({});
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -102,17 +148,17 @@ function RegisterPage() {
   }, []);
 
   // ✅ اختيار الدولة تلقائياً من الـ IP
-//  useEffect(() => {
-//   if (detectedLocation && countries.length > 0) {
-//     const matched = countries.find(
-//       (c) => c.code === detectedLocation.countryCode
-//     );
-//     if (matched) {
-//       setSelectedCountry(matched);
-//       setFormData((prev: any) => ({ ...prev, country_id: matched.id }));
-//     }
-//   }
-// }, [detectedLocation, countries]);
+  //  useEffect(() => {
+  //   if (detectedLocation && countries.length > 0) {
+  //     const matched = countries.find(
+  //       (c) => c.code === detectedLocation.countryCode
+  //     );
+  //     if (matched) {
+  //       setSelectedCountry(matched);
+  //       setFormData((prev: any) => ({ ...prev, country_id: matched.id }));
+  //     }
+  //   }
+  // }, [detectedLocation, countries]);
 
   // ✅ البحث عن الدول
   useEffect(() => {
@@ -125,15 +171,18 @@ function RegisterPage() {
       countries.filter(
         (c) =>
           c.name.toLowerCase().includes(query) ||
-          c.code.toLowerCase().includes(query)
-      )
+          c.code.toLowerCase().includes(query),
+      ),
     );
   }, [countrySearchQuery, countries]);
 
   // ✅ إغلاق دروبداون الدول
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (countryDropdownRef.current && !countryDropdownRef.current.contains(e.target as Node)) {
+      if (
+        countryDropdownRef.current &&
+        !countryDropdownRef.current.contains(e.target as Node)
+      ) {
         setIsSearchingCountry(false);
       }
     };
@@ -141,7 +190,9 @@ function RegisterPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -202,12 +253,12 @@ function RegisterPage() {
           submitData.append(key, String(value));
         }
       });
-      
+
       // ✅ إضافة رقم الهاتف مع كود الدولة
       if (phoneNumber && selectedCountry) {
         submitData.append("phone", `${selectedCountry.key}${phoneNumber}`);
       }
-      
+
       submitData.append("password", password);
       if (selectedLogo) {
         submitData.append("logo", selectedLogo);
@@ -248,7 +299,8 @@ function RegisterPage() {
               <span className="text-brand-magenta">Start your journey.</span>
             </h1>
             <p className="mt-5 max-w-md text-white/70">
-              Apply for a LNF Pay account and start managing your business payments.
+              Apply for a LNF Pay account and start managing your business
+              payments.
             </p>
           </div>
         </section>
@@ -258,7 +310,10 @@ function RegisterPage() {
           <div className="mx-auto w-full max-w-2xl surface-card p-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-3xl font-bold">Apply Now</h2>
-              <Link to="/" className="text-sm font-semibold text-primary hover:underline">
+              <Link
+                to="/"
+                className="text-sm font-semibold text-primary hover:underline"
+              >
                 Already have an account? Sign In
               </Link>
             </div>
@@ -269,20 +324,24 @@ function RegisterPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* ✅ Company Information */}
               <div className="space-y-4">
-                <h3 className="font-semibold text-sm border-b pb-2">Company Information</h3>
+                <h3 className="font-semibold text-sm pb-1">
+                  Company Information
+                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {FORM_FIELDS.map((field) => (
                     <div key={field.key}>
                       <label className="text-xs font-semibold text-muted-foreground block mb-1">
                         {field.label}{" "}
-                        {field.required && <span className="text-destructive">*</span>}
+                        {field.required && (
+                          <span className="text-destructive">*</span>
+                        )}
                       </label>
                       <input
                         type={field.type}
                         name={field.key}
                         value={formData[field.key] || ""}
                         onChange={handleChange}
-                        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                        className="w-full calm-input px-3 py-2 text-sm "
                         required={field.required}
                       />
                     </div>
@@ -301,7 +360,7 @@ function RegisterPage() {
                     <button
                       type="button"
                       onClick={() => setIsSearchingCountry(!isSearchingCountry)}
-                      className="flex w-full items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-secondary/50 transition-colors"
+                      className="flex w-full items-center gap-3 calm-input px-3 py-2 text-sm hover:bg-secondary/50 transition-colors"
                     >
                       {selectedCountry ? (
                         <>
@@ -310,14 +369,20 @@ function RegisterPage() {
                             alt={selectedCountry.code}
                             className="h-5 w-7 object-cover rounded"
                           />
-                          <span className="flex-1 text-left truncate">{selectedCountry.name}</span>
-                          <span className="text-xs text-muted-foreground">+{selectedCountry.key}</span>
+                          <span className="flex-1 text-left truncate">
+                            {selectedCountry.name}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            +{selectedCountry.key}
+                          </span>
                         </>
                       ) : (
                         <>
                           <Globe className="h-4 w-4 text-muted-foreground" />
                           <span className="text-muted-foreground">
-                            {isDetectingLocation ? "Detecting..." : "Select country"}
+                            {isDetectingLocation
+                              ? "Detecting..."
+                              : "Select country"}
                           </span>
                         </>
                       )}
@@ -325,13 +390,15 @@ function RegisterPage() {
 
                     {/* ✅ Dropdown مع Search */}
                     {isSearchingCountry && (
-                      <div className="absolute z-50 mt-1 w-full max-h-60 overflow-auto rounded-lg border border-border bg-popover shadow-lg">
-                        <div className="sticky top-0 bg-popover p-2 border-b border-border">
+                      <div className="absolute z-50 mt-1 w-full max-h-60 overflow-auto rounded-lg bg-popover shadow-xl">
+                        <div className="sticky top-0 bg-popover p-2 ">
                           <input
                             value={countrySearchQuery}
-                            onChange={(e) => setCountrySearchQuery(e.target.value)}
+                            onChange={(e) =>
+                              setCountrySearchQuery(e.target.value)
+                            }
                             placeholder="Search country..."
-                            className="w-full rounded-lg bg-secondary/50 px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/20"
+                            className="w-full rounded-lg bg-secondary/50 px-3 py-1.5 text-sm "
                             autoFocus
                           />
                         </div>
@@ -342,7 +409,9 @@ function RegisterPage() {
                               type="button"
                               onClick={() => handleCountrySelect(country)}
                               className={`flex w-full items-center gap-3 px-3 py-2 text-sm hover:bg-secondary transition-colors ${
-                                selectedCountry?.id === country.id ? "bg-primary/10" : ""
+                                selectedCountry?.id === country.id
+                                  ? "bg-primary/10"
+                                  : ""
                               }`}
                             >
                               <img
@@ -350,8 +419,12 @@ function RegisterPage() {
                                 alt={country.code}
                                 className="h-5 w-7 object-cover rounded"
                               />
-                              <span className="flex-1 text-left truncate">{country.name}</span>
-                              <span className="text-xs text-muted-foreground">+{country.key}</span>
+                              <span className="flex-1 text-left truncate">
+                                {country.name}
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                +{country.key}
+                              </span>
                             </button>
                           ))}
                         </div>
@@ -378,20 +451,24 @@ function RegisterPage() {
 
               {/* ✅ Administrator Information */}
               <div className="space-y-4">
-                <h3 className="font-semibold text-sm border-b pb-2">Administrator Information</h3>
+                <h3 className="font-semibold text-sm pb-1">
+                  Administrator Information
+                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {ADMIN_FIELDS.map((field) => (
                     <div key={field.key}>
                       <label className="text-xs font-semibold text-muted-foreground block mb-1">
                         {field.label}{" "}
-                        {field.required && <span className="text-destructive">*</span>}
+                        {field.required && (
+                          <span className="text-destructive">*</span>
+                        )}
                       </label>
                       <input
                         type={field.type}
                         name={field.key}
                         value={formData[field.key] || ""}
                         onChange={handleChange}
-                        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                        className="w-full calm-input px-3 py-2 text-sm "
                         required={field.required}
                       />
                     </div>
@@ -411,7 +488,7 @@ function RegisterPage() {
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-lg border border-border bg-background pl-9 pr-9 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                      className="w-full calm-input pl-9 pr-9 py-2 text-sm "
                       required
                       minLength={6}
                     />
@@ -420,7 +497,11 @@ function RegisterPage() {
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                     >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -434,7 +515,7 @@ function RegisterPage() {
                       type={showPassword ? "text" : "password"}
                       value={passwordConfirmation}
                       onChange={(e) => setPasswordConfirmation(e.target.value)}
-                      className="w-full rounded-lg border border-border bg-background pl-9 pr-9 py-2 text-sm focus:ring-2 focus:ring-primary/20"
+                      className="w-full calm-input pl-9 pr-9 py-2 text-sm "
                       required
                       minLength={6}
                     />
@@ -464,7 +545,7 @@ function RegisterPage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="flex h-20 w-20 items-center justify-center rounded-lg border-2 border-dashed border-border bg-secondary/30">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-secondary/50">
                       <Camera className="h-6 w-6 text-muted-foreground" />
                     </div>
                   )}

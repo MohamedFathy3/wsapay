@@ -41,16 +41,23 @@ export class PartnerModel {
     return this.dto.city || this.dto.state || "N/A";
   }
 
+  /** رقم العضو زي ما بيظهر في التصميم: LNF-2048 */
+  get memberId(): string {
+    return `LNF-${this.dto.id}`;
+  }
+
   get isApproved(): boolean {
     return this.dto.status === "approved";
   }
 
-  get statusLabel(): "Active" | "Pending" {
-    return this.isApproved ? "Active" : "Pending";
+  get statusLabel(): "Active" | "Inactive" {
+    return this.isApproved ? "Active" : "Inactive";
   }
 
   get statusClasses(): string {
-    return this.isApproved ? "bg-success-soft text-success" : "bg-warning-soft text-warning";
+    return this.isApproved
+      ? "bg-success-soft text-success"
+      : "bg-warning-soft text-warning";
   }
 
   /** هل الشريك بيطابق نص البحث؟ (بنستخدمها في قائمة الـ payees) */
@@ -58,8 +65,15 @@ export class PartnerModel {
     const query = term.trim().toLowerCase();
     if (!query) return true;
     const d = this.dto;
-    return [d.name, d.displayName, d.email, d.email_company, d.phone, d.city, d.state, d.status].some(
-      (value) => value?.toLowerCase().includes(query),
-    );
+    return [
+      d.name,
+      d.displayName,
+      d.email,
+      d.email_company,
+      d.phone,
+      d.city,
+      d.state,
+      d.status,
+    ].some((value) => value?.toLowerCase().includes(query));
   }
 }
