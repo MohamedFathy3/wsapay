@@ -101,14 +101,15 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
 
   // ✅ تحديد كل الإشعارات كمقروءة
   const markAllAsRead = useCallback(async () => {
+    if (!userId) return;
     try {
-      await notificationService.markAllAsRead();
+      await notificationService.markAllAsRead(userId);
       setNotifications([]);
       setUnreadCount(0);
     } catch (error) {
       console.error("Error marking all as read:", error);
     }
-  }, []);
+  }, [userId]);
 
   // ✅ إضافة إشعار جديد
   const addNotification = useCallback((notification: Notification) => {

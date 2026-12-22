@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { partnerService } from "@/services/partner.service";
+import { partnerService, type PartnersResponse } from "@/services/partner.service";
 import { countryService, type Country } from "@/services/country.service";
 import { PartnerModel } from "@/models/partner.model";
 import { useDebouncedValue } from "./useDebouncedValue";
@@ -10,6 +10,17 @@ import { useNetworks } from "./useNetworks";
 import { usePageForFilters } from "./usePageForFilters";
 
 const PER_PAGE = 10;
+
+/**
+ * الـ API بيدوّر بـ name أو id أو email كل واحد لوحده، فبنختار الفلتر من شكل اللي اتكتب:
+ * LNF-12 أو #12 أو 12 ← id، فيه @ ← email، غير كده ← name.
+ */
+function searchFilter(term: string): Record<string, string | number> {
+  const id = term.match(/^(?:lnf-?|#)?(\d+)$/i);
+  if (id) return { id: Number(id[1]) };
+  if (term.includes("@")) return { email: term };
+  return { name: term };
+}
 
 /**
  * 🪝 كل منطق صفحة Partners: الشركاء، المفضلة، الدول، الفلاتر والـ pagination.
@@ -48,12 +59,38 @@ export function usePartners() {
         perPage: PER_PAGE,
       },
     ],
-    queryFn: () => {
-      const filters: Record<string, string | number> = {};
-      if (debouncedSearch) filters[searchField] = debouncedSearch;
+    queryFn: async (): Promise<PartnersResponse> => {
+      const filters: Record<string, string | number> =
+        debouncedSearch && searchField === "search"
+          ? searchFilter(debouncedSearch)
+          : debouncedSearch
+            ? { [searchField]: debouncedSearch }
+            : {};
       if (selectedCountryId) filters["country_id"] = selectedCountryId;
-      if (selectedNetworkId) filters["network_id"] = selectedNetworkId;
-      return partnerService.getAllMembers({ filters, perPage: PER_PAGE, page });
+
+      if (!selectedNetworkId) {
+        return partnerService.getAllMembers({ filters, perPage: PER_PAGE, page });
+      }
+
+      // الـ API مالوش فلتر شبكة: بنجيب كل النتايج ونفلتر ونقسّم الصفحات هنا
+      const all = await partnerService.getAllMembers({ filters, paginate: 0 });
+      const rows = (all.data ?? []).filter(
+        (partner) => (partner.network?.id ?? partner.network_id) === selectedNetworkId,
+      );
+      const lastPage = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+      const start = (page - 1) * PER_PAGE;
+      return {
+        ...all,
+        data: rows.slice(start, start + PER_PAGE),
+        meta: {
+          current_page: page,
+          from: rows.length ? start + 1 : 0,
+          last_page: lastPage,
+          per_page: PER_PAGE,
+          to: Math.min(start + PER_PAGE, rows.length),
+          total: rows.length,
+        },
+      } as PartnersResponse;
     },
     placeholderData: keepPreviousData,
     staleTime: 30_000,

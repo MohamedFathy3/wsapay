@@ -80,7 +80,7 @@ class TransactionService extends BaseService {
     );
   }
 
-  /** 🧾 إيصال PDF لمعاملة واحدة (لازم تكون طرف فيها) */
+  /** 🧾 إيصال PDF لمعاملة واحدة — GET /transactions-pdf/receipt/{id} */
   downloadReceipt(id: number): Promise<Blob> {
     return this.request<Blob>("downloading receipt", (http) =>
       http.get<Blob>(`/transactions-pdf/receipt/${id}`, {

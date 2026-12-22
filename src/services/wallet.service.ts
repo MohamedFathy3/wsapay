@@ -50,10 +50,10 @@ class WalletService extends BaseService {
     return partnerService.getFavorites();
   }
 
-  /** 📥 كل الشركاء (بحث بالاسم أو رقم العضو أو الإيميل في صفحة الإرسال) */
-  getAllMembers(page: number = 1, search: string = "") {
+  /** 📥 كل الشركاء (للبحث بالاسم في صفحة الإرسال) */
+  getAllMembers(page: number = 1, name: string = "") {
     return partnerService.getAllMembers({
-      filters: search ? { search } : {},
+      filters: name ? { name } : {},
       perPage: 20,
       page,
     });

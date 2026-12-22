@@ -60,8 +60,15 @@ class NotificationService extends BaseService {
   }
 
   /** ✅ تحديد كل الإشعارات كمقروءة */
-  markAllAsRead(): Promise<unknown> {
-    return this.request("marking all as read", (http) => http.post("/wallet-transactions/read-all"));
+  async markAllAsRead(userId: number): Promise<void> {
+    // الباك مالوش read-all: بنجيب غير المقروء ونعلّم كل واحد بـ /wallet-transactions/{id}/read
+    const unread = await this.postList<NotificationsResponse>(
+      "fetching unread notifications",
+      "/transactions-member/index",
+      { filters: { read: 0, user_id: userId }, paginate: 0 },
+    );
+    const ids = (unread.data ?? []).map((item) => Number(item.id)).filter(Boolean);
+    await Promise.all(ids.map((id) => this.markAsRead(id)));
   }
 }
 
