@@ -1,4 +1,5 @@
 // src/models/partner.model.ts
+import type { Network } from "@/services/network.service";
 import type { Partner } from "@/services/partner.service";
 
 /**
@@ -37,6 +38,14 @@ export class PartnerModel {
     return this.dto.country?.flag || null;
   }
 
+  get network(): Network | null {
+    return this.dto.network ?? null;
+  }
+
+  get networkName(): string {
+    return this.dto.network?.name || "";
+  }
+
   get locationText(): string {
     return this.dto.city || this.dto.state || "N/A";
   }
@@ -65,7 +74,11 @@ export class PartnerModel {
     const query = term.trim().toLowerCase();
     if (!query) return true;
     const d = this.dto;
+    const id = query.replace(/^(lnf-|#)/, "");
+    if (String(d.id) === id) return true;
     return [
+      d.network?.name,
+      d.country?.name,
       d.name,
       d.displayName,
       d.email,

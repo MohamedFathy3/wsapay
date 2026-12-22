@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import type { PartnerModel } from "@/models/partner.model";
+import { NetworkTag } from "./NetworkLogo";
 
 interface Props {
   partners: readonly PartnerModel[];
@@ -13,7 +14,7 @@ interface Props {
 const BTN =
   "inline-flex h-10 min-w-[74px] items-center justify-center rounded-md px-4 text-sm font-semibold disabled:opacity-50";
 
-/** جدول الشركاء: الشركة / الموقع / Member ID / الحالة / (Pay + Remove أو Add) */
+/** جدول الشركاء: الشركة / الشبكة / الموقع / Member ID / الحالة / (Pay + Remove أو Add) */
 export function PartnersTable({
   partners,
   emptyMessage,
@@ -27,6 +28,7 @@ export function PartnersTable({
         <thead className="bg-secondary/70 text-left">
           <tr>
             <th className="px-5 py-3.5 font-semibold">Company</th>
+            <th className="px-5 py-3.5 font-semibold">Network</th>
             <th className="px-5 py-3.5 font-semibold">Location</th>
             <th className="px-5 py-3.5 font-semibold">Member ID</th>
             <th className="px-5 py-3.5 font-semibold">Status</th>
@@ -41,6 +43,9 @@ export function PartnersTable({
               return (
                 <tr key={p.id} className="calm-row">
                   <td className="px-5 py-4 font-medium">{p.label}</td>
+                  <td className="px-5 py-4">
+                    <NetworkTag network={p.network} />
+                  </td>
                   <td className="px-5 py-4">
                     <span className="flex items-center gap-2">
                       {p.countryFlag && (
@@ -105,7 +110,7 @@ export function PartnersTable({
           ) : (
             <tr>
               <td
-                colSpan={5}
+                colSpan={6}
                 className="px-5 py-12 text-center text-muted-foreground"
               >
                 {emptyMessage}

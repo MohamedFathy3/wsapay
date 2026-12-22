@@ -1,5 +1,6 @@
 // src/services/partner.service.ts
 import { BaseService, type ServiceResult } from "./base.service";
+import type { Network } from "./network.service";
 
 export interface Partner {
   id: number;
@@ -18,6 +19,9 @@ export interface Partner {
     code: string;
     flag: string;
   };
+  /** الشبكة اللي العضو تابع لها (الاسم واللوجو) */
+  network?: Network | null;
+  network_id?: number | null;
   balances?: Array<{
     currency: string;
     balance: string;
@@ -68,6 +72,7 @@ export interface MemberFilters {
     phone?: string;
     status?: string;
     country_id?: number;
+    network_id?: number;
     city?: string;
     state?: string;
     [key: string]: any;

@@ -25,13 +25,10 @@ const sanctumTarget = trimTrailingSlash(
 );
 
 export default defineConfig({
-  tanstackStart: {
-    // server: { entry: "server" },
-    nitro: {
-      preset: "node-server",
-      // ✅ ده اللي بيخلي الـ proxy يشتغل في الـ production build (node .output/server/index.mjs)
-      // مش بس وقت vite dev. الـ vite.server.proxy بالأسفل بيفضل شغال للـ dev بس.
-    },
+  // ✅ الـ preset لازم يتحط هنا (top-level) عشان الـ wrapper يقراه.
+  // من غيره الـ build بيطلع Cloudflare (wrangler.json) ومينفعش يشتغل بـ node على السيرفر.
+  nitro: {
+    preset: "node-server",
   },
   vite: {
     server: {

@@ -80,14 +80,14 @@ class TransactionService extends BaseService {
     );
   }
 
-  /** 📥 جلب معاملة بالـ ID */
-  async getTransactionById(id: number): Promise<Transaction | null> {
-    const response = await this.requestOr<{ data?: Transaction } | null>(
-      "fetching transaction",
-      (http) => http.get<{ data?: Transaction }>(`/transactions-member/${id}`),
-      null,
+  /** 🧾 إيصال PDF لمعاملة واحدة (لازم تكون طرف فيها) */
+  downloadReceipt(id: number): Promise<Blob> {
+    return this.request<Blob>("downloading receipt", (http) =>
+      http.get<Blob>(`/transactions-pdf/receipt/${id}`, {
+        responseType: "blob",
+        headers: { Accept: "application/pdf" },
+      }),
     );
-    return response?.data ?? null;
   }
 
   /** 📊 إحصائيات المعاملات */

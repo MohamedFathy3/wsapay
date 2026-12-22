@@ -28,6 +28,8 @@ import api from "@/lib/api";
 import { toast } from "sonner";
 import { tokenService } from "@/services/token.service";
 import { countryService, Country } from "@/services/country.service";
+import { NetworkFilter } from "@/components/partners/NetworkFilter";
+import { useNetworks } from "@/hooks/useNetworks";
 import { useCountryDetection } from "@/hooks/useCountryDetection";
 
 export const Route = createFileRoute("/register")({
@@ -126,6 +128,9 @@ function RegisterPage() {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
+  const [networkId, setNetworkId] = useState<number | null>(null);
+  const networksQuery = useNetworks();
+  const networks = networksQuery.data ?? [];
   const [isSearchingCountry, setIsSearchingCountry] = useState(false);
   const [countrySearchQuery, setCountrySearchQuery] = useState("");
   const [filteredCountries, setFilteredCountries] = useState<Country[]>([]);
@@ -244,6 +249,10 @@ function RegisterPage() {
       toast.error("Please select a country.");
       return;
     }
+    if (networks.length > 0 && !networkId) {
+      toast.error("Please select your network.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -259,6 +268,7 @@ function RegisterPage() {
         submitData.append("phone", `${selectedCountry.key}${phoneNumber}`);
       }
 
+      if (networkId) submitData.append("network_id", String(networkId));
       submitData.append("password", password);
       if (selectedLogo) {
         submitData.append("logo", selectedLogo);
@@ -447,6 +457,29 @@ function RegisterPage() {
                     className="w-full"
                   />
                 </div>
+              </div>
+
+              {/* ✅ Network — الاسم واللوجو */}
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground block mb-1">
+                  Network{" "}
+                  {networks.length > 0 && <span className="text-destructive">*</span>}
+                </label>
+                {networksQuery.isError ? (
+                  <p className="text-sm text-destructive">
+                    Networks could not be loaded. Please refresh the page.
+                  </p>
+                ) : (
+                  <NetworkFilter
+                    networks={networks}
+                    selectedId={networkId}
+                    onSelect={setNetworkId}
+                    placeholder={networksQuery.isLoading ? "Loading networks…" : "Select your network"}
+                    allowAll={false}
+                    align="left"
+                    block
+                  />
+                )}
               </div>
 
               {/* ✅ Administrator Information */}

@@ -3,7 +3,7 @@ import {
   redirect,
   useRouterState,
 } from "@tanstack/react-router";
-import { Download, Info, Loader2, Printer, Search } from "lucide-react";
+import { Download, FileText, Info, Loader2, Printer, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/wsa/AppShell";
@@ -11,6 +11,7 @@ import { Pagination } from "@/components/wsa/Pagination";
 import { useApp } from "@/contexts/AppContext";
 import { useLedger } from "@/hooks/useLedger";
 import { Ledger, type LedgerEntry } from "@/models/ledger.model";
+import { transactionService } from "@/services/transaction.service";
 
 export const Route = createFileRoute("/transactions")({
   head: () => ({
@@ -255,6 +256,9 @@ function Transactions() {
                   <th className="px-4 py-3 text-right font-semibold">
                     Balance
                   </th>
+                  <th className="no-print px-4 py-3 text-right font-semibold">
+                    Receipt
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -282,12 +286,15 @@ function Transactions() {
                       <td className="px-4 py-3 text-right font-semibold">
                         {Ledger.format(e.balance)}
                       </td>
+                      <td className="no-print px-4 py-3 text-right">
+                        <ReceiptButton id={e.id} />
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={7}
                       className="px-4 py-12 text-center text-muted-foreground"
                     >
                       No entries for this selection.
@@ -328,5 +335,40 @@ function Transactions() {
         between members.
       </div>
     </AppShell>
+  );
+}
+
+/** 🧾 زرار تحميل إيصال المعاملة PDF */
+function ReceiptButton({ id }: { id: number }) {
+  const [busy, setBusy] = useState(false);
+
+  const download = async () => {
+    setBusy(true);
+    try {
+      const blob = await transactionService.downloadReceipt(id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `receipt-${id}.pdf`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      toast.error("The receipt could not be downloaded. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={download}
+      disabled={busy}
+      aria-label={`Download receipt for transaction ${id}`}
+      className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+    >
+      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+      PDF
+    </button>
   );
 }

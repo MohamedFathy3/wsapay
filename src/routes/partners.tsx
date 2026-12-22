@@ -8,6 +8,7 @@ import { Info, Loader2, Plus, Search as SearchIcon } from "lucide-react";
 import { AppShell } from "@/components/wsa/AppShell";
 import { Pagination } from "@/components/wsa/Pagination";
 import { CountryFilter } from "@/components/partners/CountryFilter";
+import { NetworkFilter } from "@/components/partners/NetworkFilter";
 import { PartnersTable } from "@/components/partners/PartnersTable";
 import { usePartners } from "@/hooks/usePartners";
 
@@ -69,10 +70,15 @@ function Partners() {
               <input
                 value={p.search}
                 onChange={(e) => p.setSearch(e.target.value)}
-                placeholder="Search company or member ID"
+                placeholder="Search company, member ID (LNF-12) or email"
                 className={`${INPUT} w-full pl-12`}
               />
             </div>
+            <NetworkFilter
+              networks={p.networks}
+              selectedId={p.selectedNetworkId}
+              onSelect={p.setSelectedNetworkId}
+            />
             <CountryFilter
               countries={p.countries}
               selectedId={p.selectedCountryId}
@@ -115,7 +121,7 @@ function Partners() {
               <input
                 value={p.searchFavorites}
                 onChange={(e) => p.setSearchFavorites(e.target.value)}
-                placeholder="Search company or member ID"
+                placeholder="Search company, member ID or network"
                 className={`${INPUT} w-full pl-12`}
               />
             </div>
