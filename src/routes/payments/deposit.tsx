@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // src/routes/payments/deposit.tsx
+import { extractApiError } from "@/lib/api-error";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import {
@@ -214,11 +215,7 @@ function DepositFunds() {
       setDepositAmount("");
       setDepositDescription("");
     } catch (error: any) {
-      const message =
-        error.response?.data?.message ||
-        error.message ||
-        "Something went wrong during the deposit.";
-      toast.error(message);
+      toast.error(extractApiError(error, "Something went wrong during the deposit."));
     } finally {
       setIsSubmitting(false);
     }

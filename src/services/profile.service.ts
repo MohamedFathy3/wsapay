@@ -13,6 +13,7 @@ export interface UpdateProfileData {
   postal_code?: string;
   fax?: string;
   country_id?: number | string;
+  network_id?: number | string;
   first_name_administrator?: string;
   middle_name_administrator?: string;
   last_name_administrator?: string;

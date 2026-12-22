@@ -34,6 +34,8 @@ export interface ApiMember {
   mobile_administrator: string;
   phone_administrator: string | null;
   status: string;
+  network?: { id: number; name: string; logo?: string | null } | null;
+  network_id?: number | null;
   country: ApiCountry;
   logo: string | null;
   balances: NonNullable<User["balances"]>;

@@ -1,4 +1,5 @@
 // src/services/base.service.ts
+import { extractApiError } from "@/lib/api-error";
 import axios, { type AxiosInstance, type AxiosResponse } from "axios";
 import api from "@/lib/api";
 
@@ -111,10 +112,7 @@ export abstract class BaseService {
 
   /** رسالة الخطأ من الـ API لو موجودة، وإلا الرسالة الافتراضية. */
   protected errorMessage(error: unknown, fallback: string): string {
-    if (axios.isAxiosError<{ message?: string }>(error)) {
-      return error.response?.data?.message || fallback;
-    }
-    return fallback;
+    return extractApiError(error, fallback);
   }
 
   protected logError(label: string, error: unknown): void {

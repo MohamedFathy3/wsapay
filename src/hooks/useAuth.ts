@@ -2,6 +2,7 @@
 // src/hooks/useAuth.ts
 import { useCallback, useEffect, useState } from "react";
 import { authService } from "@/services/auth.service";
+import { extractApiError } from "@/lib/api-error";
 import { tokenService } from "@/services/token.service";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -72,7 +73,7 @@ export const useAuth = () => {
 
       return result;
     } catch (err: any) {
-      setError(err.message || "Login failed");
+      setError(extractApiError(err, "Login failed"));
       setIsAuthenticated(false);
       throw err;
     } finally {

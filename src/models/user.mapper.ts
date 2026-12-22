@@ -15,6 +15,8 @@ export class UserMapper {
       phone: data.phone,
       status: data.status,
       country: data.country,
+      network: data.network ?? null,
+      network_id: data.network_id ?? data.network?.id ?? null,
       balances: data.balances || [],
       lastTransactions: data.lastTransactions || [],
       Partners: data.Partners || [],

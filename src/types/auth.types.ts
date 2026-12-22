@@ -18,6 +18,9 @@ export interface User {
     active: boolean;
     flag: string;
   };
+  /** الشبكة اللي العضو تابع لها */
+  network?: { id: number; name: string; logo?: string | null } | null;
+  network_id?: number | null;
   balances?: Array<{
     currency: string;
     balance: string;

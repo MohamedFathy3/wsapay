@@ -30,6 +30,13 @@ import { tokenService } from "@/services/token.service";
 import { countryService, Country } from "@/services/country.service";
 import { NetworkFilter } from "@/components/partners/NetworkFilter";
 import { useNetworks } from "@/hooks/useNetworks";
+import { FieldError, invalidClass } from "@/components/wsa/FieldError";
+import {
+  extractApiError,
+  extractFieldErrors,
+  fieldLabel,
+  focusFirstField,
+} from "@/lib/api-error";
 import { useCountryDetection } from "@/hooks/useCountryDetection";
 
 export const Route = createFileRoute("/register")({
@@ -129,6 +136,15 @@ function RegisterPage() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [networkId, setNetworkId] = useState<number | null>(null);
+  // أخطاء السيرفر لكل حقل (422 من /application-form)
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+  const clearError = (key: string) =>
+    setServerErrors((prev: Record<string, string>) => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   const networksQuery = useNetworks();
   const networks = networksQuery.data ?? [];
   const [isSearchingCountry, setIsSearchingCountry] = useState(false);
@@ -200,6 +216,7 @@ function RegisterPage() {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    clearError(name);
   };
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -225,6 +242,7 @@ function RegisterPage() {
   const handleCountrySelect = (country: Country) => {
     setSelectedCountry(country);
     setFormData((prev: any) => ({ ...prev, country_id: country.id }));
+    clearError("country_id");
     setIsSearchingCountry(false);
     setCountrySearchQuery("");
   };
@@ -255,6 +273,7 @@ function RegisterPage() {
     }
 
     setIsSubmitting(true);
+    setServerErrors({});
     try {
       const submitData = new FormData();
       Object.entries(formData).forEach(([key, value]) => {
@@ -280,9 +299,15 @@ function RegisterPage() {
 
       toast.success("Application submitted successfully! 🎉");
       setTimeout(() => navigate({ to: "/" }), 2000);
-    } catch (error: any) {
-      const message = error.response?.data?.message || "Registration failed.";
-      toast.error(message);
+    } catch (error: unknown) {
+      const fields = extractFieldErrors(error);
+      if (Object.keys(fields).length) {
+        setServerErrors(fields);
+        toast.error("Please fix the highlighted fields.");
+        setTimeout(() => focusFirstField(Object.keys(fields)));
+      } else {
+        toast.error(extractApiError(error, "Registration failed."));
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -351,8 +376,16 @@ function RegisterPage() {
                         name={field.key}
                         value={formData[field.key] || ""}
                         onChange={handleChange}
-                        className="w-full calm-input px-3 py-2 text-sm "
+                        className={`w-full calm-input px-3 py-2 text-sm${invalidClass(serverErrors[field.key])}`}
                         required={field.required}
+                        aria-invalid={Boolean(serverErrors[field.key])}
+                        aria-describedby={
+                          serverErrors[field.key] ? `${field.key}-error` : undefined
+                        }
+                      />
+                      <FieldError
+                        id={`${field.key}-error`}
+                        message={serverErrors[field.key]}
                       />
                     </div>
                   ))}
@@ -366,7 +399,11 @@ function RegisterPage() {
                   <label className="text-xs font-semibold text-muted-foreground block mb-1">
                     Country <span className="text-destructive">*</span>
                   </label>
-                  <div className="relative" ref={countryDropdownRef}>
+                  <div
+                    className={`relative rounded-lg${invalidClass(serverErrors["country_id"])}`}
+                    ref={countryDropdownRef}
+                    data-field="country_id"
+                  >
                     <button
                       type="button"
                       onClick={() => setIsSearchingCountry(!isSearchingCountry)}
@@ -441,6 +478,7 @@ function RegisterPage() {
                       </div>
                     )}
                   </div>
+                  <FieldError message={serverErrors["country_id"]} />
                 </div>
 
                 {/* ✅ Phone Input مع Country Code */}
@@ -450,12 +488,16 @@ function RegisterPage() {
                   </label>
                   <PhoneInput
                     value={phoneNumber}
-                    onChange={setPhoneNumber}
+                    onChange={(v: string) => {
+                      setPhoneNumber(v);
+                      clearError("phone");
+                    }}
                     countries={countries}
                     defaultCountry={selectedCountry || undefined}
                     placeholder="Enter phone number"
                     className="w-full"
                   />
+                  <FieldError message={serverErrors["phone"]} />
                 </div>
               </div>
 
@@ -473,13 +515,17 @@ function RegisterPage() {
                   <NetworkFilter
                     networks={networks}
                     selectedId={networkId}
-                    onSelect={setNetworkId}
+                    onSelect={(id) => {
+                      setNetworkId(id);
+                      clearError("network_id");
+                    }}
                     placeholder={networksQuery.isLoading ? "Loading networks…" : "Select your network"}
                     allowAll={false}
                     align="left"
                     block
                   />
                 )}
+                <FieldError message={serverErrors["network_id"]} />
               </div>
 
               {/* ✅ Administrator Information */}
@@ -501,8 +547,16 @@ function RegisterPage() {
                         name={field.key}
                         value={formData[field.key] || ""}
                         onChange={handleChange}
-                        className="w-full calm-input px-3 py-2 text-sm "
+                        className={`w-full calm-input px-3 py-2 text-sm${invalidClass(serverErrors[field.key])}`}
                         required={field.required}
+                        aria-invalid={Boolean(serverErrors[field.key])}
+                        aria-describedby={
+                          serverErrors[field.key] ? `${field.key}-error` : undefined
+                        }
+                      />
+                      <FieldError
+                        id={`${field.key}-error`}
+                        message={serverErrors[field.key]}
                       />
                     </div>
                   ))}
@@ -519,11 +573,16 @@ function RegisterPage() {
                     <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <input
                       type={showPassword ? "text" : "password"}
+                      name="password"
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full calm-input pl-9 pr-9 py-2 text-sm "
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        clearError("password");
+                      }}
+                      className={`w-full calm-input pl-9 pr-9 py-2 text-sm${invalidClass(serverErrors["password"])}`}
                       required
                       minLength={6}
+                      aria-invalid={Boolean(serverErrors["password"])}
                     />
                     <button
                       type="button"
@@ -537,6 +596,7 @@ function RegisterPage() {
                       )}
                     </button>
                   </div>
+                  <FieldError message={serverErrors["password"]} />
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-muted-foreground block mb-1">
@@ -602,9 +662,33 @@ function RegisterPage() {
                     </p>
                   </div>
                 </div>
+                <FieldError message={serverErrors["logo"]} />
               </div>
 
               {/* ✅ Submit */}
+              {Object.keys(serverErrors).length > 0 && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+                >
+                  <p className="font-semibold">Please fix these fields:</p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {Object.entries(serverErrors).map(([key, message]) => (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          className="text-left underline-offset-2 hover:underline"
+                          onClick={() => focusFirstField([key])}
+                        >
+                          <span className="font-semibold">{fieldLabel(key)}:</span>{" "}
+                          {message}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={isSubmitting}

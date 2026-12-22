@@ -1,4 +1,5 @@
 // src/routes/payments/withdraw.tsx
+import { extractApiError } from "@/lib/api-error";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -171,8 +172,7 @@ function WithdrawFunds() {
       }, 2000);
     } catch (error: any) {
       // معالجة الأخطاء من الـ axios
-      const message = error.response?.data?.message || error.message || "Withdrawal failed";
-      toast.error(message);
+      toast.error(extractApiError(error, "Withdrawal failed"));
     } finally {
       setIsLoading(false);
     }

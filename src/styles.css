@@ -293,3 +293,11 @@
     background-color: var(--color-secondary);
   }
 }
+
+/* حقل فيه خطأ من السيرفر أو من الفورم: إطار أحمر واضح */
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--destructive) !important;
+  box-shadow: 0 0 0 1px var(--destructive);
+}
