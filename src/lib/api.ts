@@ -1,5 +1,5 @@
 // lib/api.ts
-import axios, { AxiosError } from "axios";
+import axios, { AxiosError, type AxiosResponse } from "axios";
 import { tokenService } from "@/services/token.service";
 
 const API_BASE_URL = "/api";
@@ -31,6 +31,20 @@ api.interceptors.request.use(
 // ✅ معالجة 401 Unauthorized
 api.interceptors.response.use(
   (response) => {
+    // الباك بيرجّع بعض الأخطاء بـ HTTP 200 و result: "error" (JsonResponse::respondError)،
+    // فبنحوّلها لخطأ عشان الشاشة ماتقولش "تم" والعملية فشلت.
+    const body = response.data as { result?: unknown; message?: unknown } | null;
+    if (body && typeof body === "object" && body.result === "error") {
+      const message =
+        typeof body.message === "string" && body.message
+          ? body.message
+          : "The request could not be completed.";
+      const failed = { ...response, status: 422 } as AxiosResponse;
+      return Promise.reject(
+        new AxiosError(message, "ERR_BAD_RESPONSE", response.config, response.request, failed),
+      );
+    }
+
     const method = response.config.method?.toUpperCase();
     const url = response.config.url || "";
     if (

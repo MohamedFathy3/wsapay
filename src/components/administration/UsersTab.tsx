@@ -2,24 +2,21 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useApp } from "@/contexts/AppContext";
-import { contactService } from "@/services/contact.service";
+import { inviteService } from "@/services/invite.service";
 import { extractApiError } from "@/lib/api-error";
 
 const FIELD = "h-12 w-full calm-input px-4 text-[15px]  ";
+/** القيمة اللي بتتبعت في permission ← النص اللي بيظهر */
 const PERMISSIONS = [
-  "Account administrator",
-  "Payment user",
-  "View only",
+  { value: "account_administrator", label: "Account administrator" },
+  { value: "payment_user", label: "Payment user" },
+  { value: "view_only", label: "View only" },
 ] as const;
+const MAX_PHONE = 20; // phone: max:20 في الباك
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * دعوة مستخدم جديد. الـ API مفيهوش endpoint لإضافة مستخدمين،
- * فالطلب بيتبعت لدعم LNF (contact) وهم اللي بيفعّلوا المستخدم.
- */
+/** دعوة مستخدم مفوّض — POST /api/invite-form */
 export function UsersTab() {
-  const { user } = useApp();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -42,6 +39,8 @@ export function UsersTab() {
     if (!form.name.trim()) return setError("Enter the user's full name.");
     if (!EMAIL_RE.test(form.email.trim()))
       return setError("Enter a valid business email.");
+    if (form.mobile.trim().length > MAX_PHONE)
+      return setError(`Mobile number must be at most ${MAX_PHONE} characters.`);
     if (!form.permission) return setError("Select a permission level.");
     setStep("review");
   };
@@ -50,22 +49,18 @@ export function UsersTab() {
     if (sending) return;
     setSending(true);
     try {
-      await contactService.sendMessage({
-        name: user?.displayName || user?.name || "Member",
-        email: user?.email_company || user?.email || "",
-        subject: `Invite authorised user — LNF-${user?.id}`,
-        message: [
-          `Please add an authorised user to member LNF-${user?.id}.`,
-          `Full name: ${form.name.trim()}`,
-          `Business email: ${form.email.trim()}`,
-          `Mobile: ${form.mobile.trim() || "—"}`,
-          `Permission level: ${form.permission}`,
-        ].join("\n"),
+      await inviteService.inviteUser({
+        name: form.name,
+        email: form.email,
+        phone: form.mobile,
+        permission: form.permission,
       });
-      toast.success("Invitation request sent to LNF");
+      toast.success(`Invitation sent to ${form.email.trim()}`);
       back();
     } catch (e) {
-      toast.error(extractApiError(e, "Could not send the invitation"));
+      const message = extractApiError(e, "Could not send the invitation");
+      setError(message);
+      toast.error(message);
     } finally {
       setSending(false);
     }
@@ -131,7 +126,9 @@ export function UsersTab() {
             >
               <option value="">Select permissions</option>
               {PERMISSIONS.map((p) => (
-                <option key={p}>{p}</option>
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
               ))}
             </select>,
           )}
@@ -145,7 +142,9 @@ export function UsersTab() {
           <dt className="font-semibold text-foreground/70">Mobile</dt>
           <dd>{form.mobile || "—"}</dd>
           <dt className="font-semibold text-foreground/70">Permission level</dt>
-          <dd>{form.permission}</dd>
+          <dd>
+            {PERMISSIONS.find((p) => p.value === form.permission)?.label}
+          </dd>
         </dl>
       )}
 

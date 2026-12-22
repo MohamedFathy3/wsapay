@@ -7,6 +7,7 @@ export { authService } from "./auth.service";
 export { contactService } from "./contact.service";
 export { countryService } from "./country.service";
 export { networkService } from "./network.service";
+export { dashboardService } from "./dashboard.service";
 export { notificationService } from "./notification.service";
 export { partnerService } from "./partner.service";
 export { profileService } from "./profile.service";

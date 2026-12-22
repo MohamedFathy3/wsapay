@@ -1,8 +1,11 @@
 import { useMemo } from "react";
+import type { DailyPayments } from "@/hooks/useDashboard";
 import type { LedgerEntry } from "@/models/ledger.model";
 
 interface Props {
-  entries: readonly LedgerEntry[]; // مرتبة تصاعديًا
+  entries: readonly LedgerEntry[]; // مرتبة تصاعديًا — لمنحنى الرصيد
+  /** المرسل والمستلم يوم بيوم (من /dashboard/report) */
+  payments: readonly DailyPayments[];
   currency: string;
   openingBalance: number;
 }
@@ -18,16 +21,15 @@ function niceMax(v: number): number {
 }
 
 /** شارت الأعمدة (المرسل/المستلم أسبوعيًا) + منحنى الرصيد — SVG بسيط بدون مكتبات */
-export function ActivityCharts({ entries, currency, openingBalance }: Props) {
+export function ActivityCharts({ entries, payments, currency, openingBalance }: Props) {
   const weeks = useMemo(() => {
     const buckets = new Map<
       string,
       { label: string; sent: number; received: number }
     >();
-    for (const e of entries) {
-      if (!e.isApproved || (e.kind !== "sent" && e.kind !== "received"))
-        continue;
-      const d = e.date;
+    for (const p of payments) {
+      if (p.sent === 0 && p.received === 0) continue;
+      const d = p.date;
       const start = new Date(d);
       start.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // بداية الأسبوع (الإثنين)
       start.setHours(0, 0, 0, 0);
@@ -40,14 +42,14 @@ export function ActivityCharts({ entries, currency, openingBalance }: Props) {
         sent: 0,
         received: 0,
       };
-      if (e.kind === "sent") b.sent += e.cents / 100;
-      else b.received += e.cents / 100;
+      b.sent += p.sent;
+      b.received += p.received;
       buckets.set(key, b);
     }
     return [...buckets.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([, v]) => v);
-  }, [entries]);
+  }, [payments]);
 
   const points = useMemo(() => {
     const approved = entries.filter((e) => e.isApproved);
@@ -98,8 +100,10 @@ export function ActivityCharts({ entries, currency, openingBalance }: Props) {
           </div>
         </div>
         {weeks.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">
-            No payments in this period.
+          <p className="px-6 py-16 text-center text-sm text-muted-foreground">
+            No payments between members in this period.
+            <br />
+            Deposits and withdrawals appear in the balance trend.
           </p>
         ) : (
           <svg

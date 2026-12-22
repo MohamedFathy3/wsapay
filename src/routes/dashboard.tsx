@@ -90,6 +90,7 @@ function Dashboard() {
       <div className="mt-5">
         <ActivityCharts
           entries={d.entries}
+          payments={d.payments}
           currency={d.currency}
           openingBalance={d.opening}
         />
