@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Info, MessageCircle, Plus } from "lucide-react";
 import type { User } from "@/types/auth.types";
+import { CurrenciesSection } from "./CurrenciesSection";
 import { NetworkSection } from "./NetworkSection";
 
 const FIELD_ROW = "grid grid-cols-[150px_1fr] gap-3 py-1.5 text-[15px]";
@@ -115,6 +116,8 @@ export function CompanyTab({ userData }: { userData: User | null }) {
       </section>
 
       <NetworkSection />
+
+      <CurrenciesSection />
 
       <section className="calm-card p-6">
         <div className="flex items-center justify-between">

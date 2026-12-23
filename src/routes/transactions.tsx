@@ -12,6 +12,7 @@ import { useApp } from "@/contexts/AppContext";
 import { useLedger } from "@/hooks/useLedger";
 import { Ledger, type LedgerEntry } from "@/models/ledger.model";
 import { transactionService } from "@/services/transaction.service";
+import { printStatement } from "@/lib/statement-pdf";
 
 export const Route = createFileRoute("/transactions")({
   head: () => ({
@@ -213,7 +214,22 @@ function Transactions() {
           <Download className="h-4 w-4" /> Export CSV
         </button>
         <button
-          onClick={() => window.print()}
+          onClick={() =>
+            printStatement({
+              companyName: user?.displayName || user?.name || "Member",
+              memberId: user?.id ? `LNF-${user.id}` : "",
+              userId: user?.id ?? "",
+              city: user?.city,
+              country: user?.country?.name,
+              currency,
+              from: fromDate,
+              to: toDate,
+              opening,
+              entries: inPeriod,
+            }).catch((e: unknown) =>
+              toast.error(e instanceof Error ? e.message : "Could not open the statement"),
+            )
+          }
           className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground hover:bg-primary/90"
         >
           <Printer className="h-4 w-4" /> Download PDF

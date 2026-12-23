@@ -1,3 +1,4 @@
+import { isCurrencyActive } from "@/lib/currency-status";
 // src/models/payable-partner.model.ts
 
 /** شكل عضو الـ API (ممكن يحتوي أرصدة وبيانات حساسة مش محتاجينها هنا) */
@@ -29,7 +30,9 @@ export class PayablePartner {
       member.name ?? "",
       member.displayName ?? "",
       member.email ?? "",
-      (member.real_balances ?? []).map((b) => b.currency),
+      (member.real_balances ?? [])
+        .filter((b) => isCurrencyActive(b))
+        .map((b) => b.currency),
       false,
     );
   }

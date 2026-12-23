@@ -21,9 +21,16 @@ export interface User {
   /** الشبكة اللي العضو تابع لها */
   network?: { id: number; name: string; logo?: string | null } | null;
   network_id?: number | null;
+  /** العملات المفعّلة بس — ده اللي كل الصفحات بتستخدمه */
   balances?: Array<{
     currency: string;
     balance: string;
+  }>;
+  /** كل العملات (حتى المقفولة) بحالتها — لصفحة الإعدادات */
+  currencies?: Array<{
+    currency: string;
+    balance: string;
+    active: boolean;
   }>;
   lastTransactions?: Array<{
     id: number;

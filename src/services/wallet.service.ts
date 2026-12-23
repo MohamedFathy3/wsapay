@@ -23,6 +23,13 @@ export interface WalletResponse {
   status: number;
 }
 
+/** POST /wallets/currency-status — تفعيل/قفل عملة للعضو */
+export interface CurrencyStatusResponse {
+  result?: string;
+  message?: { message?: string; currency?: string; active?: number | boolean } | string;
+  status?: number;
+}
+
 /** رد التحويل: الـ API بيرجّع status نصي ("approved") أو error لما التحويل يفشل */
 export interface TransferResponse {
   status?: string | number;
@@ -34,6 +41,19 @@ export interface TransferResponse {
 
 class WalletService extends BaseService {
   protected readonly serviceName = "WalletService";
+
+  /**
+   * 🔌 تفعيل/قفل عملة — العملة المقفولة بتختفي من الموقع كله للعضو،
+   * والحالة بترجع في check-auth.
+   */
+  setCurrencyStatus(currency: string, active: boolean): Promise<CurrencyStatusResponse> {
+    return this.request("updating currency status", (http) =>
+      http.post<CurrencyStatusResponse>("/wallets/currency-status", {
+        currency,
+        active: active ? 1 : 0,
+      }),
+    );
+  }
 
   /** 💰 سحب أموال */
   withdraw(data: WithdrawRequest): Promise<WalletResponse> {

@@ -1,10 +1,17 @@
 // src/models/user.mapper.ts
 import type { User } from "@/types/auth.types";
 import type { ApiMember } from "@/types/auth-api.types";
+import { isCurrencyActive } from "@/lib/currency-status";
 
 /** 🗺️ UserMapper — بيحوّل عضو الـ API إلى كائن User اللي التطبيق بيستخدمه */
 export class UserMapper {
   static fromApi(data: ApiMember): User {
+    // العملة اللي العضو قفلها بتختفي من الموقع كله؛ الإعدادات بتشوف الكل
+    const currencies = (data.balances || []).map((b) => ({
+      currency: b.currency,
+      balance: String(b.balance ?? "0"),
+      active: isCurrencyActive(b),
+    }));
     return {
       id: data.id,
       name: data.name || data.displayName || data.first_name_administrator,
@@ -17,7 +24,10 @@ export class UserMapper {
       country: data.country,
       network: data.network ?? null,
       network_id: data.network_id ?? data.network?.id ?? null,
-      balances: data.balances || [],
+      currencies,
+      balances: currencies
+        .filter((c) => c.active)
+        .map(({ currency, balance }) => ({ currency, balance })),
       lastTransactions: data.lastTransactions || [],
       Partners: data.Partners || [],
       bankAccounts: data.bankAccounts || [],
