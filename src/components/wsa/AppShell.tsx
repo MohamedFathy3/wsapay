@@ -1,6 +1,7 @@
 // src/components/wsa/AppShell.tsx
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { HelpCircle, LogOut, Moon, Sun } from "lucide-react";
+import { shownBalances } from "@/lib/currency-status";
 import type { ReactNode } from "react";
 import { useApp } from "@/contexts/AppContext";
 import { NotificationDropdown } from "./NotificationDropdown";
@@ -168,7 +169,7 @@ export function AppShell({ children, sidebar }: Props) {
             </>
           )}
           <div className="ml-auto flex flex-wrap items-center gap-x-5">
-            {(user?.balances ?? []).map((b, i) => (
+            {shownBalances(user?.balances).map((b, i) => (
               <span
                 key={b.currency}
                 className="flex items-center gap-5 font-semibold"

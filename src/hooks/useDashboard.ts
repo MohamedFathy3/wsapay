@@ -1,4 +1,5 @@
 // src/hooks/useDashboard.ts
+import { shownBalances } from "@/lib/currency-status";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useApp } from "@/contexts/AppContext";
@@ -71,7 +72,8 @@ function rangeFor(key: PeriodKey): { from: Date | null; to: Date | null } {
 /** 🪝 الداشبورد: العملة والفترة المختارتين + إحصائيات كشف الحساب لنفس العملة */
 export function useDashboard() {
   const { user } = useApp();
-  const balances = user?.balances ?? [];
+  // عملة مقفولة أو رصيدها صفر مش بتظهر في الداشبورد
+  const balances = shownBalances(user?.balances);
   const [currencyChoice, setCurrency] = useState<string | null>(null);
   const [period, setPeriod] = useState<PeriodKey>("this-month");
 

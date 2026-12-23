@@ -12,3 +12,13 @@ export function isCurrencyActive(entry: unknown): boolean {
   const text = String(value).trim().toLowerCase();
   return !["0", "false", "inactive", "disabled", "off"].includes(text);
 }
+
+/**
+ * الأرصدة اللي تتعرض (الشريط اللي فوق وكروت الداشبورد): العملة لازم تكون
+ * مفعّلة (ده متفلتر قبل كده في user.balances) ورصيدها أكبر من صفر.
+ */
+export function shownBalances<T extends { balance: string | number }>(
+  balances: readonly T[] | null | undefined,
+): T[] {
+  return (balances ?? []).filter((b) => Number(b.balance) > 0);
+}
